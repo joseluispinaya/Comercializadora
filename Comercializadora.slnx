@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CapaApplication/CapaApplication.csproj" />
+  <Project Path="CapaDomain/CapaDomain.csproj" />
+  <Project Path="CapaInfrastructure/CapaInfrastructure.csproj" />
+  <Project Path="CapaWeb/CapaWeb.csproj" />
+</Solution>

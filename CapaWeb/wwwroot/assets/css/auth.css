@@ -1,0 +1,147 @@
+/**
+ * El_Zero_Byte - Authentication Stylesheet
+ * Custom styles for standalone auth screens (login, register, recover)
+ */
+
+body.auth-body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at center, #1c0e48 0%, #0B0521 100%);
+    color: #e2e8f0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Authentication Card */
+.auth-card {
+    background-color: #120935;
+    color: #e2e8f0;
+    border-top: 4px solid #0d6efd !important;
+    box-shadow: 0 0 25px rgba(13, 110, 253, 0.35), 0 15px 35px rgba(0, 0, 0, 0.5) !important;
+    backdrop-filter: blur(8px);
+}
+
+/* Floating Logo on Card Top Border */
+.auth-logo {
+    z-index: 10;
+}
+
+    .auth-logo img,
+    .auth-logo-img {
+        width: 120px;
+        height: auto;
+        display: block;
+    }
+
+.auth-card .card-title {
+    color: #ffffff;
+    letter-spacing: 0.3px;
+}
+
+/* Form Controls */
+.auth-card .form-label {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.auth-card .form-control {
+    background-color: #190e44;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out;
+}
+
+    .auth-card .form-control:focus {
+        background-color: #1f1155;
+        border-color: #0d6efd;
+        color: #ffffff;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    .auth-card .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+    }
+
+/* Password Toggle Button & Input Group */
+.auth-card .input-group .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.auth-card .btn-password-toggle {
+    background-color: #190e44;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-left: 0;
+    color: rgba(255, 255, 255, 0.6);
+    border-top-right-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    transition: all 0.15s ease-in-out;
+}
+
+    .auth-card .btn-password-toggle:hover,
+    .auth-card .btn-password-toggle:focus {
+        background-color: #24145f;
+        border-color: rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        outline: none;
+        box-shadow: none;
+    }
+
+/* Form Check / Checkbox */
+.auth-card .form-check-input {
+    background-color: #190e44;
+    border-color: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+}
+
+    .auth-card .form-check-input:checked {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+    .auth-card .form-check-input:focus {
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        border-color: #0d6efd;
+    }
+
+.auth-card .form-check-label {
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: #cbd5e1;
+}
+
+/* Links */
+.auth-card a,
+.auth-footer a {
+    color: #38bdf8;
+    text-decoration: none;
+    transition: color 0.15s ease-in-out;
+}
+
+    .auth-card a:hover,
+    .auth-footer a:hover {
+        color: #7dd3fc;
+        text-decoration: underline;
+    }
+
+/* Buttons */
+.auth-card .btn-primary {
+    padding: 0.7rem 1.25rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.35);
+    transition: all 0.2s ease-in-out;
+}
+
+    .auth-card .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(13, 110, 253, 0.45);
+    }
+
+    .auth-card .btn-primary:active {
+        transform: translateY(0);
+    }
+
+

@@ -4,32 +4,11 @@ let tablaData = null;
 let pickerInicio = null;
 let pickerFin = null;
 
-function escaparHtml(texto) {
-    return $('<div>').text(texto ?? '').html();
-}
-
 function obtenerIniciales(nombreCompleto) {
     const partes = (nombreCompleto || '').trim().split(/\s+/).filter(Boolean);
     if (partes.length === 0) return 'U';
     if (partes.length === 1) return partes[0].charAt(0).toUpperCase();
     return (partes[0].charAt(0) + partes[partes.length - 1].charAt(0)).toUpperCase();
-}
-
-function manejarSesionExpirada() {
-    Toast.fire({ icon: 'warning', title: 'Su sesión ha expirado. Redirigiendo al inicio de sesión...' });
-    setTimeout(() => window.location.replace('/Auth/Login'), 1500);
-}
-
-function parsearFechaDMY(fechaStr) {
-    if (!fechaStr) return null;
-    const partes = fechaStr.trim().split('/');
-    if (partes.length !== 3) return null;
-    const fecha = new Date(
-        parseInt(partes[2], 10),
-        parseInt(partes[1], 10) - 1,
-        parseInt(partes[0], 10)
-    );
-    return isNaN(fecha.getTime()) ? null : fecha;
 }
 
 $(function () {

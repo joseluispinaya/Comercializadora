@@ -2,19 +2,11 @@
 let tablaData = null;
 let idEditar = 0;
 
-function escaparHtml(texto) {
-    return $('<div>').text(texto ?? '').html();
-}
 
 function obtenerIniciales(nombres, apellidos) {
     const n = (nombres || '').trim().charAt(0).toUpperCase();
     const a = (apellidos || '').trim().charAt(0).toUpperCase();
     return (n + a) || 'U';
-}
-
-function manejarSesionExpirada() {
-    Toast.fire({ icon: 'warning', title: 'Su sesión ha expirado. Redirigiendo al inicio de sesión...' });
-    setTimeout(() => window.location.replace('/Auth/Login'), 1500);
 }
 
 $(function () {

@@ -194,4 +194,52 @@ function parsearFechaDMY(fechaStr) {
     return isNaN(fecha.getTime()) ? null : fecha;
 }
 
+/**
+ * Valida y convierte un monto ingresado por el usuario a número JS seguro.
+ * - Acepta: 1350 | 1350.50 | 1350,50 | 2,650.45 | 2.650,45
+ * - Bloquea formatos ambiguos con separador de miles: 1.350 | 1,350 | 50.000
+ */
+function parsearMontoDecimal(valorTexto, maxDecimales = 2) {
+    const limpio = String(valorTexto ?? '').trim().replace(/\s+/g, '');
+    if (!limpio) {
+        return { valido: false, valor: null, mensaje: 'Ingrese un monto numérico.' };
+    }
+
+    // 1. Formato simple sin separador de miles: 1350 | 1350.5 | 1350.50 | 1350,50
+    const regexSimple = new RegExp(`^\\d+([.,]\\d{1,${maxDecimales}})?$`);
+    if (regexSimple.test(limpio)) {
+        const numero = Number(limpio.replace(',', '.'));
+        return { valido: !isNaN(numero), valor: numero, mensaje: '' };
+    }
+
+    // 2. Formato con miles + decimales explícitos (ej. copiado de la bolsa: 2,650.45 o 2.650,45)
+    const regexUS = new RegExp(`^\\d{1,3}(,\\d{3})+\\.\\d{1,${maxDecimales}}$`);
+    if (regexUS.test(limpio)) {
+        const numero = Number(limpio.replace(/,/g, ''));
+        return { valido: !isNaN(numero), valor: numero, mensaje: '' };
+    }
+
+    const regexEU = new RegExp(`^\\d{1,3}(\\.\\d{3})+,\\d{1,${maxDecimales}}$`);
+    if (regexEU.test(limpio)) {
+        const numero = Number(limpio.replace(/\./g, '').replace(',', '.'));
+        return { valido: !isNaN(numero), valor: numero, mensaje: '' };
+    }
+
+    // 3. Bloquear separador de miles ambiguo (ej: 1.350 o 1,350 o 50.000)
+    if (/^(\d{1,3}(\.\d{3})+|\d{1,3}(,\d{3})+)$/.test(limpio)) {
+        const ejemploSinMiles = limpio.replace(/[.,]/g, '');
+        return {
+            valido: false,
+            valor: null,
+            mensaje: `No use separador de miles ("${limpio}"). Escriba el monto seguido, ej: ${ejemploSinMiles} o ${ejemploSinMiles}.50`
+        };
+    }
+
+    return {
+        valido: false,
+        valor: null,
+        mensaje: `Formato no válido. Use solo números y hasta ${maxDecimales} decimales (ej: 1350 o 1350.50).`
+    };
+}
+
 // fin 

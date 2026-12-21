@@ -1,0 +1,176 @@
+﻿@{
+    ViewData["Title"] = "Precio del Oro";
+}
+
+@section Estilos {
+    <link href="~/assets/plugins/datatables.net-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    <link href="~/assets/plugins/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css" rel="stylesheet" />
+    <link href="~/assets/plugins/flatpickr/flatpickr.min.css" rel="stylesheet" />
+}
+
+<!-- Cabecera de página -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            <i class="fas fa-coins text-warning me-2"></i>Cotización y Precio del Oro
+        </h1>
+        <p class="text-body-secondary small mb-0">
+            Establece el precio estándar vigente por gramo en Bolivianos (Bs) y consulta el historial de variaciones.
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- COLUMNA IZQUIERDA: PRECIO VIGENTE + REGISTRO DE NUEVO PRECIO -->
+    <div class="col-12 col-lg-4">
+        <!-- Tarjeta de Precio Vigente Actual -->
+        <div class="card shadow border-top border-4 border-warning rounded-4 mb-3" id="cardPrecioVigente">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Precio Vigente Actual</h6>
+                    <span class="badge rounded-pill text-bg-warning px-2 py-1" id="badgeEstadoPrecio">
+                        <i class="fas fa-star me-1"></i>Activo
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-baseline gap-2 my-2">
+                    <span class="fs-2 fw-bold text-warning" id="lblPrecioVigente">Sin definir</span>
+                    <span class="text-body-secondary small fw-semibold">/ gramo</span>
+                </div>
+
+                <div class="d-flex flex-column gap-1 small text-body-secondary border-top pt-2 mt-2">
+                    <div class="d-flex justify-content-between">
+                        <span><i class="fas fa-chart-line me-1 text-primary"></i>Ref. Bolsa:</span>
+                        <strong class="text-body" id="lblRefBolsaVigente">--</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><i class="fas fa-user-shield me-1 text-primary"></i>Actualizado por:</span>
+                        <strong class="text-body text-truncate ms-2" id="lblUsuarioVigente">--</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><i class="far fa-clock me-1 text-primary"></i>Fecha:</span>
+                        <strong class="text-body" id="lblFechaVigente">--</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Formulario: Registrar Nuevo Precio -->
+        <div class="card shadow border-top border-4 border-primary rounded-4">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Actualizar Precio del Gramo</h6>
+                    <i class="fas fa-edit text-primary fa-lg"></i>
+                </div>
+
+                <form id="frmPrecioOro" autocomplete="off" novalidate>
+                    <div class="mb-3">
+                        <label for="txtPrecioCompra" class="form-label fw-semibold small">
+                            Precio de Compra por Gramo (Bs) <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text fw-bold">Bs</span>
+                            <input type="number" class="form-control fw-semibold" id="txtPrecioCompra"
+                                   step="0.01" min="0.01" placeholder="Ej: 620.00" required />
+                            <span class="input-group-text">/ g</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="txtPrecioBolsa" class="form-label fw-semibold small">
+                            Referencia Bolsa de Valores <span class="text-body-secondary fw-normal">(Opcional)</span>
+                        </label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text"><i class="fas fa-globe text-body-secondary"></i></span>
+                            <input type="number" class="form-control" id="txtPrecioBolsa"
+                                   step="0.01" min="0.01" placeholder="Cotización referencial" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="txtObservacionPrecio" class="form-label fw-semibold small">Observación</label>
+                        <textarea class="form-control form-control-sm" id="txtObservacionPrecio"
+                                  rows="2" maxlength="200"
+                                  placeholder="Ej: Ajuste por apertura de bolsa del día"></textarea>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" id="btnGuardarPrecio" class="btn btn-primary btn-sm rounded-pill">
+                            <i class="fas fa-check-circle me-1"></i>Activar Nuevo Precio
+                        </button>
+                    </div>
+                </form>
+
+                <div class="alert alert-warning py-2 px-3 mt-3 mb-0 small d-flex align-items-start gap-2">
+                    <i class="fas fa-info-circle mt-1"></i>
+                    <span>Al guardar, este precio pasará a ser el vigente para nuevas compras sin alterar registros anteriores.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: HISTORIAL DE PRECIOS -->
+    <div class="col-12 col-lg-8">
+        <div class="card shadow border-top border-4 border-success rounded-4 h-100" id="cardHistorialPrecio">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Historial de Cotizaciones</h6>
+                        <small class="text-body-secondary">Últimos 200 registros ordenados del más reciente al más antiguo.</small>
+                    </div>
+                    <i class="fas fa-history text-success fa-lg"></i>
+                </div>
+
+                <!-- Barra compacta de filtros por fecha -->
+                <div class="row g-2 align-items-end mb-3 pb-3 border-bottom">
+                    <div class="col-6 col-sm-4">
+                        <label for="txtFechaInicio" class="form-label fw-semibold small mb-1">Desde</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text"><i class="fas fa-calendar-day text-body-secondary"></i></span>
+                            <input type="text" class="form-control" id="txtFechaInicio" placeholder="dd/mm/aaaa" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <label for="txtFechaFin" class="form-label fw-semibold small mb-1">Hasta</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text"><i class="fas fa-calendar-day text-body-secondary"></i></span>
+                            <input type="text" class="form-control" id="txtFechaFin" placeholder="dd/mm/aaaa" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4 d-flex gap-2">
+                        <button type="button" id="btnFiltrarHistorial" class="btn btn-primary btn-sm flex-fill rounded-pill">
+                            <i class="fas fa-search me-1"></i>Filtrar
+                        </button>
+                        <button type="button" id="btnLimpiarFiltro" class="btn btn-outline-secondary btn-sm rounded-pill px-3" title="Mostrar historial reciente">
+                            <i class="fas fa-eraser"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0" id="tbHistorialPrecio" style="width: 100%; font-size: 0.875rem;">
+                        <thead>
+                            <tr>
+                                <th>Precio / Bolsa</th>
+                                <th>Observación</th>
+                                <th>Registrado por</th>
+                                <th class="text-center">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/plugins/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="~/assets/plugins/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="~/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js"></script>
+    <script src="~/assets/plugins/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js"></script>
+    <script src="~/assets/plugins/flatpickr/flatpickr.min.js"></script>
+    <script src="~/assets/plugins/flatpickr/es.js"></script>
+    <script src="~/js/PrecioOro.js" asp-append-version="true"></script>
+}

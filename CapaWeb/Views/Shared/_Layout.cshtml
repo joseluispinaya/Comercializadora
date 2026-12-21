@@ -1,4 +1,19 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    bool EsControlador(string ctrl) =>
+        string.Equals(currentController, ctrl, StringComparison.OrdinalIgnoreCase);
+
+    bool EsRuta(string ctrl, string act) =>
+        string.Equals(currentController, ctrl, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(currentAction, act, StringComparison.OrdinalIgnoreCase);
+
+    // Ajusta el IdRol o el nombre exacto de tu tabla Roles si difiere
+    bool esResponsable = User.GetIdRol() == 1;
+}
+
+<!DOCTYPE html>
 <html lang="es" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
@@ -56,12 +71,12 @@
                            href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <img src="~/assets/img/user.png" alt="Avatar" class="rounded-circle border" width="36"
                                  height="36">
-                            <span class="d-none d-sm-inline fw-semibold text-body">Usuario Demo</span>
+                            <span class="d-none d-sm-inline fw-semibold text-body">@User.GetNombreCompleto()</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
                             <li class="dropdown-header">
-                                <h6 class="mb-0 text-truncate">Usuario Demo</h6>
-                                <small class="text-body-secondary">admin@elzerobyte.com</small>
+                                <h6 class="mb-0 text-truncate">@User.GetNombreRol()</h6>
+                                <small class="text-body-secondary">@User.GetCorreo()</small>
                             </li>
                             <li>
                                 <hr class="dropdown-divider">
@@ -104,46 +119,55 @@
 
                     <!-- visible para todos -->
                     <li class="nav-item">
-                        <a href="#" class="nav-link text-white-50 d-flex align-items-center gap-2">
+                        <a asp-controller="Home" asp-action="Index"
+                           class="nav-link d-flex align-items-center gap-2 @(EsControlador("Home") ? "active" : "text-white-50")">
                             <i class="fas fa-tachometer-alt fa-fw"></i>
                             <span>Inicio</span>
                         </a>
                     </li>
                     
-                    <!-- ocultar para Tecnico -->
-                    <li class="nav-item has-submenu">
-                        <a class="nav-link text-white-50 d-flex align-items-center gap-2 collapsed"
-                           href="#uiUsuariosSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false"
-                           aria-controls="uiUsuariosSubmenu">
-                            <i class="fas fa-users fa-fw"></i>
-                            <span>Usuarios &amp; Control</span>
-                            <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
-                        </a>
-                        <div class="collapse" id="uiUsuariosSubmenu">
-                            <ul class="nav flex-column sidebar-submenu">
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Registro</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Control de Acceso</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Reportes</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
+                    <!-- ocultar para Operador -->
+                    @if (esResponsable)
+                    {
+                        bool menuUsuariosAbierto = EsControlador("Usuarios");
 
-                    <!-- ocultar para Tecnico -->
+                        <li class="nav-item has-submenu">
+                            <a class="nav-link d-flex align-items-center gap-2 @(menuUsuariosAbierto ? "text-white" : "text-white-50 collapsed")"
+                               href="#uiUsuariosSubmenu" data-bs-toggle="collapse" role="button"
+                               aria-expanded="@(menuUsuariosAbierto ? "true" : "false")"
+                               aria-controls="uiUsuariosSubmenu">
+                                <i class="fas fa-users fa-fw @(menuUsuariosAbierto ? "text-primary" : "")"></i>
+                                <span class="@(menuUsuariosAbierto ? "fw-semibold" : "")">Usuarios &amp; Control</span>
+                                <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
+                            </a>
+                            <div class="collapse @(menuUsuariosAbierto ? "show" : "")" id="uiUsuariosSubmenu">
+                                <ul class="nav flex-column sidebar-submenu">
+                                    <li class="nav-item">
+                                        <a asp-controller="Usuarios" asp-action="Index"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Usuarios", "Index") ? "active" : "")">
+                                            <i class="@(EsRuta("Usuarios", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Registro</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a asp-controller="Usuarios" asp-action="ControlAcceso"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Usuarios", "ControlAcceso") ? "active" : "")">
+                                            <i class="@(EsRuta("Usuarios", "ControlAcceso") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Control de Acceso</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link d-flex align-items-center gap-2">
+                                            <i class="far fa-circle fa-xs me-1"></i>
+                                            <span>Reporte General</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    }
+
+                    <!-- ocultar para Operador -->
                     <li class="nav-item has-submenu">
                         <a class="nav-link text-white-50 d-flex align-items-center gap-2 collapsed" href="#formsSubmenu"
                            data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="formsSubmenu">
@@ -156,7 +180,7 @@
                                 <li class="nav-item">
                                     <a href="#" class="nav-link d-flex align-items-center gap-2">
                                         <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Comercial</span>
+                                        <span>Datos Comercial</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">

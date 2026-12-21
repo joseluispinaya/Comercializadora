@@ -1,0 +1,196 @@
+﻿@{
+    ViewData["Title"] = "Datos de la Comercializadora";
+}
+
+<!-- Cabecera de página -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            <i class="fas fa-store text-primary me-2"></i>Datos de la Comercializadora
+        </h1>
+        <p class="text-body-secondary small mb-0">
+            Administra la información institucional y el logotipo que aparecerán en comprobantes y reportes.
+        </p>
+    </div>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+        <i class="fas fa-clock me-1"></i>
+        Última actualización: <strong id="lblUltimaActualizacion">--</strong>
+    </span>
+</div>
+
+<form id="frmConfiguracion" autocomplete="off" novalidate>
+    <div class="row g-4">
+        <!-- COLUMNA IZQUIERDA: LOGOTIPO (DISEÑO 1 DE LA PLANTILLA) -->
+        <div class="col-12 col-lg-4">
+            <div class="card shadow border-top border-4 border-primary rounded-4 h-100">
+                <div class="card-body p-4 d-flex flex-column text-center">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Logotipo Institucional</h6>
+                        <i class="fas fa-image text-primary fa-lg"></i>
+                    </div>
+
+                    <p class="text-body-secondary small text-start mb-3">
+                        Se recomienda una imagen en formato <strong>PNG</strong> (fondo transparente), <strong>JPG</strong> o <strong>WEBP</strong> con un peso máximo de <strong>2 MB</strong>.
+                    </p>
+
+                    <!-- Caja de previsualización (object-fit: contain) -->
+                    <div class="mb-3">
+                        <img src="~/imagenLogo/no-image.png"
+                             id="previewLogo"
+                             class="img-preview-box d-block mx-auto"
+                             alt="Logotipo de la comercializadora" />
+                    </div>
+
+                    <!-- Input file oculto + Botón -->
+                    <input type="file"
+                           class="d-none"
+                           id="fileLogo"
+                           name="archivoLogo"
+                           accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" />
+
+                    <div>
+                        <label for="fileLogo" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 px-4 rounded-pill">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Cambiar Logotipo</span>
+                        </label>
+                    </div>
+
+                    <!-- Tarjeta de metadatos (solo visible al elegir una imagen nueva) -->
+                    <div class="file-meta-box p-3 mt-3 text-start d-none" id="logoMetaBox">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3 flex-shrink-0">
+                                    <i class="fas fa-file-image fa-lg"></i>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <h6 class="mb-0 fw-bold small text-truncate" id="logoFileName">logo.png</h6>
+                                    <small class="text-body-secondary" id="logoFileSize">0 KB</small>
+                                </div>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger rounded-pill px-2 flex-shrink-0"
+                                    id="btnCancelarLogo"
+                                    title="Descartar imagen seleccionada">
+                                <i class="fas fa-times me-1"></i>Quitar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Auditoría inferior -->
+                    <div class="mt-auto pt-3 border-top text-start small text-body-secondary">
+                        <i class="fas fa-user-edit me-1 text-primary"></i>
+                        Actualizado por: <strong class="text-body" id="lblUsuarioActualizacion">--</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: FORMULARIO DE DATOS -->
+        <div class="col-12 col-lg-8">
+            <div class="card shadow border-top border-4 border-success rounded-4 h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Información General</h6>
+                            <small class="text-body-secondary">Los campos marcados con (*) son obligatorios.</small>
+                        </div>
+                        <i class="fas fa-building text-success fa-lg"></i>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-7">
+                            <label for="txtNombreComercial" class="form-label fw-semibold small">
+                                Nombre Comercial <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-store text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtNombreComercial" name="NombreComercial"
+                                       maxlength="150" placeholder='Ej: Comercializadora de Oro "Rosario"' required />
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-5">
+                            <label for="txtNit" class="form-label fw-semibold small">NIT</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-id-card text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtNit" name="Nit"
+                                       maxlength="30" placeholder="Opcional" />
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-7">
+                            <label for="txtPropietario" class="form-label fw-semibold small">Propietario / Responsable</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-user-tie text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtPropietario" name="Propietario"
+                                       maxlength="120" placeholder="Nombre completo del propietario" />
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-5">
+                            <label for="txtTelefono" class="form-label fw-semibold small">Teléfono / Celular</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-phone text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtTelefono" name="Telefono"
+                                       maxlength="30" placeholder="Ej: 71234567" />
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-5">
+                            <label for="txtCiudad" class="form-label fw-semibold small">Ciudad / Ubicación</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-map-marker-alt text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtCiudad" name="Ciudad"
+                                       maxlength="80" placeholder="Ej: Riberalta - Beni" />
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-7">
+                            <label for="txtDireccion" class="form-label fw-semibold small">Dirección Comercial</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-location-arrow text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtDireccion" name="Direccion"
+                                       maxlength="250" placeholder="Calle, avenida y número" />
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <hr class="my-1" />
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="txtMonedaNombre" class="form-label fw-semibold small">Moneda del Sistema</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-coins text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtMonedaNombre" name="MonedaNombre"
+                                       maxlength="30" value="Bolivianos" readonly />
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="txtMonedaSimbolo" class="form-label fw-semibold small">Símbolo de Moneda</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-money-bill-wave text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtMonedaSimbolo" name="MonedaSimbolo"
+                                       maxlength="10" value="Bs" readonly />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-auto pt-4 border-top">
+                        <button type="button" id="btnRecargarConfig" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                            <i class="fas fa-sync-alt me-1"></i>Restablecer
+                        </button>
+                        <button type="submit" id="btnGuardarConfig" class="btn btn-success btn-sm rounded-pill px-4">
+                            <i class="fas fa-save me-1"></i>Guardar Cambios
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/Configuracion.js" asp-append-version="true"></script>
+}

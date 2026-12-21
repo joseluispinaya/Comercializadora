@@ -8,6 +8,15 @@
     'use strict';
 
     // --------------------------------------------------------------------------
+    // Protección botón Atrás (bfcache tras cerrar sesión)
+    // --------------------------------------------------------------------------
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+
+    // --------------------------------------------------------------------------
     // Theme Management (Modo Oscuro / Claro)
     // --------------------------------------------------------------------------
     const THEME_STORAGE_KEY = 'theme';
@@ -70,6 +79,43 @@
             if (window.innerWidth >= 768 && $body.hasClass('sidebar-mobile-show')) {
                 $body.removeClass('sidebar-mobile-show');
             }
+        });
+
+        // --------------------------------------------------------------------------
+        // Cierre de Sesión (POST a /Auth/Logout)
+        // --------------------------------------------------------------------------
+        $(document).on('click', '#salirsis', function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: '¿Cerrar sesión?',
+                text: 'Se finalizará su sesión actual en el sistema.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, salir',
+                cancelButtonText: 'Cancelar'
+            }).then(async (result) => {
+                if (!result.isConfirmed) return;
+
+                $.LoadingOverlay('show');
+
+                try {
+                    const response = await fetch('/Auth/Logout', {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json' }
+                    });
+
+                    const res = await response.json();
+                    window.location.replace(res.Data?.RedirectUrl || '/Auth/Login');
+                } catch (err) {
+                    console.error('Error al cerrar sesión:', err);
+                    window.location.replace('/Auth/Login');
+                } finally {
+                    $.LoadingOverlay('hide');
+                }
+            });
         });
 
     });

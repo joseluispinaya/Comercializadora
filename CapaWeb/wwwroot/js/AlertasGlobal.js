@@ -153,4 +153,45 @@ function alertaHtmlPersonalizada(titulo, smshtml, icono) {
     });
 }
 
+// ==========================================================================
+// Utilidades Globales Compartidas (disponibles en todas las vistas)
+// ==========================================================================
+let _sesionExpiradaEnCurso = false;
+
+function manejarSesionExpirada() {
+    if (_sesionExpiradaEnCurso) return;
+    _sesionExpiradaEnCurso = true;
+
+    Toast.fire({
+        icon: 'warning',
+        title: 'Su sesión ha expirado. Redirigiendo al inicio de sesión...'
+    });
+    setTimeout(() => window.location.replace('/Auth/Login'), 1500);
+}
+
+function escaparHtml(texto) {
+    return $('<div>').text(texto ?? '').html();
+}
+
+function formatearBs(valor) {
+    const num = Number(valor);
+    if (isNaN(num)) return '0.00';
+    return num.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function parsearFechaDMY(fechaStr) {
+    if (!fechaStr) return null;
+    const partes = fechaStr.trim().split('/');
+    if (partes.length !== 3) return null;
+    const fecha = new Date(
+        parseInt(partes[2], 10),
+        parseInt(partes[1], 10) - 1,
+        parseInt(partes[0], 10)
+    );
+    return isNaN(fecha.getTime()) ? null : fecha;
+}
+
 // fin 

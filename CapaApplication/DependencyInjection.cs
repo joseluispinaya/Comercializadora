@@ -1,0 +1,17 @@
+﻿using CapaApplication.Services;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CapaApplication;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        // Aquí registraremos los Services a medida que los creemos:
+        services.AddScoped<AuthService>();
+        services.AddScoped<UsuarioService>();
+        services.AddScoped<ConfiguracionService>();
+        services.AddScoped<PrecioOroService>();
+        return services;
+    }
+}

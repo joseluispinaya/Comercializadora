@@ -182,6 +182,15 @@ function formatearBs(valor) {
     });
 }
 
+function formatearPruebaBs(valor) {
+    const num = Number(valor);
+    if (isNaN(num)) return '0,00';
+    return num.toLocaleString('es-BO', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
 function parsearFechaDMY(fechaStr) {
     if (!fechaStr) return null;
     const partes = fechaStr.trim().split('/');

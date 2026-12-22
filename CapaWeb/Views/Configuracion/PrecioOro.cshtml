@@ -70,9 +70,12 @@
                         </label>
                         <div class="input-group input-group-sm">
                             <span class="input-group-text fw-bold">Bs</span>
-                            <input type="number" class="form-control fw-semibold" id="txtPrecioCompra"
-                                   step="0.01" min="0.01" placeholder="Ej: 620.00" required />
+                            <input type="text" inputmode="decimal" class="form-control fw-semibold"
+                                   id="txtPrecioCompra" maxlength="15" placeholder="Ej: 1350 o 1350.50" required />
                             <span class="input-group-text">/ g</span>
+                        </div>
+                        <div class="form-text small" id="previewPrecioCompra">
+                            Sin separador de miles. Use punto o coma solo para centavos.
                         </div>
                     </div>
 
@@ -82,9 +85,10 @@
                         </label>
                         <div class="input-group input-group-sm">
                             <span class="input-group-text"><i class="fas fa-globe text-body-secondary"></i></span>
-                            <input type="number" class="form-control" id="txtPrecioBolsa"
-                                   step="0.01" min="0.01" placeholder="Cotización referencial" />
+                            <input type="text" inputmode="decimal" class="form-control"
+                                   id="txtPrecioBolsa" maxlength="15" placeholder="Ej: 2650.45" />
                         </div>
+                        <div class="form-text small" id="previewPrecioBolsa"></div>
                     </div>
 
                     <div class="mb-3">

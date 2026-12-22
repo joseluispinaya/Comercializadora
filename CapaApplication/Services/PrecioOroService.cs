@@ -29,6 +29,13 @@ public class PrecioOroService(IPrecioOroRepository precioOroRepository)
         if (precio.Observacion is not null && precio.Observacion.Length > 200)
             return Respuesta<int>.Fail("La observación no puede superar los 200 caracteres.", "warning", 0);
 
+        precio.PrecioCompraGramo = Math.Round(precio.PrecioCompraGramo, 2, MidpointRounding.AwayFromZero);
+
+        if (precio.PrecioReferenciaBolsa.HasValue)
+        {
+            precio.PrecioReferenciaBolsa = Math.Round(precio.PrecioReferenciaBolsa.Value, 2, MidpointRounding.AwayFromZero);
+        }
+
         return await precioOroRepository.RegistrarPrecioOroAsync(precio, idUsuario);
     }
 

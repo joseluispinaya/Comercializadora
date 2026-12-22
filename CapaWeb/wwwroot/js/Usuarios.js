@@ -203,7 +203,7 @@ $('#addUserBtn').on('click', function () {
     $('#lblPasswordInfo').removeClass('d-none');
 
     $('#modalUsuario').modal('show');
-    setTimeout(() => $('#txtNombres').trigger('focus'), 450);
+    // setTimeout(() => $('#txtNombres').trigger('focus'), 450);
 });
 
 // Abrir modal para editar

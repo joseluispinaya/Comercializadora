@@ -1,0 +1,144 @@
+﻿@{
+    ViewData["Title"] = "Empresas Compradoras";
+}
+
+@section Estilos {
+    <link href="~/assets/plugins/datatables.net-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    <link href="~/assets/plugins/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css" rel="stylesheet" />
+}
+
+<!-- Cabecera de página -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            <i class="fas fa-building text-success me-2"></i>Empresas Compradoras de Oro
+        </h1>
+        <p class="text-body-secondary small mb-0">
+            Catálogo de empresas y entidades a las que la comercializadora realiza ventas de oro.
+        </p>
+    </div>
+    <button type="button" id="btnNuevaEmpresa" class="btn btn-success btn-sm rounded-pill px-4">
+        <i class="fas fa-plus me-1"></i>Nueva Empresa
+    </button>
+</div>
+
+<!-- Tabla principal -->
+<div class="card shadow border-top border-4 border-success rounded-4" id="cardEmpresas">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+                <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Catálogo de Empresas</h6>
+                <small class="text-body-secondary">Empresas registradas para el módulo de ventas y cuentas por cobrar.</small>
+            </div>
+            <i class="fas fa-briefcase text-success fa-lg"></i>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0" id="tbEmpresas" style="width: 100%; font-size: 0.875rem;">
+                <thead>
+                    <tr>
+                        <th>Empresa / NIT</th>
+                        <th>Contacto y Teléfono</th>
+                        <th>Dirección</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Registro / Edición -->
+<div class="modal fade" id="modalEmpresa" tabindex="-1" aria-labelledby="modalEmpresaLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="modalEmpresaLabel">
+                    <i class="fas fa-building text-success me-2"></i>Nueva Empresa
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <form id="frmEmpresa" autocomplete="off" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="txtIdEmpresa" value="0" />
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="txtRazonSocial" class="form-label fw-semibold small">
+                                Razón Social / Nombre de la Empresa <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-building text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtRazonSocial" maxlength="150" placeholder="Ej: Exportadora Aurífera del Norte S.R.L." required />
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6">
+                            <label for="txtNitEmpresa" class="form-label fw-semibold small">NIT</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-id-badge text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtNitEmpresa" maxlength="30" placeholder="Opcional" />
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6">
+                            <label for="txtTelefonoEmpresa" class="form-label fw-semibold small">Teléfono / Celular</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-phone text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtTelefonoEmpresa" maxlength="30" placeholder="Ej: 71234567" />
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="txtContactoEmpresa" class="form-label fw-semibold small">Persona de Contacto</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-user-tie text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtContactoEmpresa" maxlength="100" placeholder="Nombre del encargado o representante" />
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="txtDireccionEmpresa" class="form-label fw-semibold small">Dirección</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-map-marker-alt text-body-secondary"></i></span>
+                                <input type="text" class="form-control" id="txtDireccionEmpresa" maxlength="200" placeholder="Ciudad, zona y dirección (opcional)" />
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-none" id="divEstadoEmpresa">
+                            <div class="border rounded-3 p-2 px-3 d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="fw-semibold small">Estado de la Empresa</div>
+                                    <small class="text-body-secondary">Las empresas inactivas no aparecerán al registrar nuevas ventas.</small>
+                                </div>
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="chkActivoEmpresa" checked />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btnGuardarEmpresa" class="btn btn-success btn-sm rounded-pill px-4">
+                        <i class="fas fa-save me-1"></i>Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/plugins/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="~/assets/plugins/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="~/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js"></script>
+    <script src="~/assets/plugins/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js"></script>
+    <script src="~/js/Empresas.js" asp-append-version="true"></script>
+}

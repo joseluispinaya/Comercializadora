@@ -18,6 +18,21 @@ $(function () {
         locale: 'es'
     });
 
+    // Validación en vivo de montos
+    $('#txtPrecioCompra, #txtPrecioBolsa').on('input', function () {
+        // Permitir únicamente dígitos, punto y coma
+        const filtrado = $(this).val().replace(/[^0-9.,]/g, '');
+        if ($(this).val() !== filtrado) {
+            $(this).val(filtrado);
+        }
+
+        if (this.id === 'txtPrecioCompra') {
+            actualizarPreviewMonto('#txtPrecioCompra', '#previewPrecioCompra', 'Bs ', ' / g', true);
+        } else {
+            actualizarPreviewMonto('#txtPrecioBolsa', '#previewPrecioBolsa', 'Ref. bolsa: ', '', false);
+        }
+    });
+
     inicializarTabla();
     cargarPrecioVigente();
     listarHistorial();
@@ -37,6 +52,32 @@ $(function () {
         listarHistorial();
     });
 });
+
+function actualizarPreviewMonto(selectorInput, selectorPreview, prefijo, sufijo, esObligatorio) {
+    const raw = $(selectorInput).val().trim();
+    const $preview = $(selectorPreview);
+
+    if (!raw) {
+        $preview
+            .removeClass('text-danger text-success fw-semibold')
+            .text(esObligatorio ? 'Sin separador de miles. Use punto o coma solo para centavos.' : '');
+        return;
+    }
+
+    const res = parsearMontoDecimal(raw, 2);
+    if (!res.valido || res.valor <= 0) {
+        $preview
+            .removeClass('text-success')
+            .addClass('text-danger fw-semibold')
+            .html(`<i class="fas fa-exclamation-triangle me-1"></i>${escaparHtml(res.mensaje || 'El monto debe ser mayor a 0.')}`);
+        return;
+    }
+
+    $preview
+        .removeClass('text-danger')
+        .addClass('text-success fw-semibold')
+        .html(`<i class="fas fa-check-circle me-1"></i>Se registrará: ${prefijo}${formatearBs(res.valor)}${sufijo}`);
+}
 
 function inicializarTabla() {
     tablaHistorial = $('#tbHistorialPrecio').DataTable({
@@ -59,7 +100,7 @@ function inicializarTabla() {
                         : null;
 
                     if (type !== 'display') {
-                        return `${compra} ${bolsa || ''}`;
+                        return `${row.PrecioCompraGramo ?? ''} ${compra} ${row.PrecioReferenciaBolsa ?? ''} ${bolsa || ''}`;
                     }
 
                     const bolsaHtml = bolsa
@@ -247,20 +288,31 @@ async function registrarNuevoPrecio() {
     const precioBolsaRaw = $('#txtPrecioBolsa').val().trim();
     const observacion = $('#txtObservacionPrecio').val().trim();
 
-    const precioCompra = parseFloat(precioCompraRaw);
-    const precioBolsa = precioBolsaRaw !== '' ? parseFloat(precioBolsaRaw) : null;
-
-    if (isNaN(precioCompra) || precioCompra <= 0) {
-        Toast.fire({ icon: 'warning', title: 'Ingrese un precio de compra por gramo válido mayor a 0.' });
+    const validCompra = parsearMontoDecimal(precioCompraRaw, 2);
+    if (!validCompra.valido || validCompra.valor <= 0) {
+        Toast.fire({
+            icon: 'warning',
+            title: validCompra.valido ? 'El precio de compra por gramo debe ser mayor a 0.' : validCompra.mensaje
+        });
         $('#txtPrecioCompra').trigger('focus');
         return;
     }
 
-    if (precioBolsa !== null && (isNaN(precioBolsa) || precioBolsa <= 0)) {
-        Toast.fire({ icon: 'warning', title: 'La referencia de bolsa debe ser mayor a 0 o dejarse vacía.' });
-        $('#txtPrecioBolsa').trigger('focus');
-        return;
+    let precioBolsa = null;
+    if (precioBolsaRaw !== '') {
+        const validBolsa = parsearMontoDecimal(precioBolsaRaw, 2);
+        if (!validBolsa.valido || validBolsa.valor <= 0) {
+            Toast.fire({
+                icon: 'warning',
+                title: validBolsa.valido ? 'La referencia de bolsa debe ser mayor a 0.' : validBolsa.mensaje
+            });
+            $('#txtPrecioBolsa').trigger('focus');
+            return;
+        }
+        precioBolsa = validBolsa.valor;
     }
+
+    const precioCompra = validCompra.valor;
 
     const confirmacion = await Swal.fire({
         title: '¿Activar nuevo precio del oro?',
@@ -322,6 +374,8 @@ async function registrarNuevoPrecio() {
         Toast.fire({ icon: 'success', title: res.Mensaje || 'Precio actualizado correctamente.' });
 
         $('#frmPrecioOro')[0].reset();
+        actualizarPreviewMonto('#txtPrecioCompra', '#previewPrecioCompra', 'Bs ', ' / g', true);
+        actualizarPreviewMonto('#txtPrecioBolsa', '#previewPrecioBolsa', 'Ref. bolsa: ', '', false);
         await Promise.all([cargarPrecioVigente(), listarHistorial()]);
     } catch (err) {
         console.error('Error al registrar precio del oro:', err);

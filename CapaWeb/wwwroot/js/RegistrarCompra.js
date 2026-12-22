@@ -56,6 +56,10 @@ $(function () {
         e.preventDefault();
         registrarCompra();
     });
+
+    // $('#btnImprimir').on('click', async function () {
+    //     await imprimirTicket(1);
+    // });
 });
 
 function formatearGramos(valor) {
@@ -195,7 +199,6 @@ function alternarPrecioEspecial(activar) {
 
     const $btn = $('#btnTogglePrecioEspecial');
     const $txtPrecio = $('#txtPrecioGramo');
-    const $icono = $('#iconoEstadoPrecio');
     const $badge = $('#badgeModoEspecial');
     const $previewPrecio = $('#previewPrecioGramo');
 
@@ -204,10 +207,8 @@ function alternarPrecioEspecial(activar) {
         $btn
             .removeClass('btn-outline-warning')
             .addClass('btn-warning text-dark')
-            .html('<i class="fas fa-undo me-1"></i>Precio Oficial');
-        $icono
-            .attr('title', 'Precio especial habilitado')
-            .html('<i class="fas fa-unlock text-warning"></i>');
+            .attr('title', 'Volver al precio oficial vigente')
+            .html('<i class="fas fa-unlock me-1"></i>Precio Oficial');
         $badge.removeClass('d-none');
         $previewPrecio
             .removeClass('text-danger text-success')
@@ -223,10 +224,8 @@ function alternarPrecioEspecial(activar) {
         $btn
             .removeClass('btn-warning text-dark')
             .addClass('btn-outline-warning')
+            .attr('title', 'Desbloquear precio por gramo para esta compra')
             .html('<i class="fas fa-lock me-1"></i>Precio Especial');
-        $icono
-            .attr('title', 'Precio oficial bloqueado')
-            .html('<i class="fas fa-lock text-warning"></i>');
         $badge.addClass('d-none');
         $previewPrecio
             .removeClass('text-danger text-success text-warning fw-semibold')
@@ -430,12 +429,17 @@ async function registrarCompra() {
         }
 
         // Mostrar IdCompraGenerada y Código en consola por ahora
-        console.log('IdCompraGenerada:', resp.Data?.IdCompra, '| CodigoCompra:', resp.Data?.CodigoCompra, resp.Data);
+        // console.log('IdCompraGenerada:', resp.Data?.IdCompra, '| CodigoCompra:', resp.Data?.CodigoCompra, resp.Data);
 
         Toast.fire({
             icon: 'success',
             title: resp.Mensaje || 'Compra registrada correctamente.'
         });
+
+        // Abrir comprobante térmico de 80 mm
+        if (resp.Data && resp.Data.IdCompra > 0) {
+            await imprimirTicket(resp.Data.IdCompra);
+        }
 
         // Limpiar formulario y restaurar precio vigente oficial bloqueado
         reiniciarFormularioCompra();

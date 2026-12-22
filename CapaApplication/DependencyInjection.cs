@@ -14,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<PrecioOroService>();
         services.AddScoped<ClienteService>();
         services.AddScoped<EmpresaService>();
+        services.AddScoped<CompraOroService>();
         return services;
     }
 }

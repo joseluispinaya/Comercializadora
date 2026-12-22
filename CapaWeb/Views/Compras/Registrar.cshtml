@@ -1,0 +1,262 @@
+﻿@{
+    ViewData["Title"] = "Registrar Compra de Oro";
+}
+
+<!-- Encabezado de página -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-4 bg-warning-subtle text-warning shadow-sm"
+             style="width: 48px; height: 48px;">
+            <i class="fas fa-gem fa-lg"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold mb-0">Registrar Compra de Oro</h4>
+            <small class="text-body-secondary">
+                Registra compras de oro a clientes aplicando el precio vigente por gramo o un precio especial autorizado.
+            </small>
+        </div>
+    </div>
+
+    <a asp-controller="Compras" asp-action="Index"
+       class="btn btn-outline-primary rounded-pill px-4 shadow-sm d-inline-flex align-items-center gap-2">
+        <i class="fas fa-list"></i>
+        <span>Listado de Compras</span>
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- COLUMNA IZQUIERDA: PRECIO VIGENTE + TARJETA CLIENTE SELECCIONADO -->
+    <div class="col-12 col-lg-4">
+        <!-- Tarjeta de Precio Vigente Actual con botón Precio Especial -->
+        <div class="card shadow border-top border-4 border-warning rounded-4 mb-4" id="cardPrecioVigente">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Precio Actual</h6>
+                    <button type="button"
+                            id="btnTogglePrecioEspecial"
+                            class="btn btn-outline-warning btn-sm rounded-pill px-3 fw-semibold"
+                            title="Desbloquear precio por gramo para esta compra">
+                        <i class="fas fa-lock me-1"></i>Precio Especial
+                    </button>
+                </div>
+
+                <div class="d-flex align-items-baseline gap-2 my-2">
+                    <span class="fs-2 fw-bold text-warning" id="lblPrecioVigente">Sin definir</span>
+                    <span class="text-body-secondary small fw-semibold">/ gramo</span>
+                </div>
+
+                <div class="d-none mb-2" id="badgeModoEspecial">
+                    <span class="badge rounded-pill text-bg-warning px-3 py-1">
+                        <i class="fas fa-unlock-alt me-1"></i>Modo Precio Especial habilitado
+                    </span>
+                </div>
+
+                <div class="d-flex flex-column gap-1 small text-body-secondary border-top pt-2 mt-2">
+                    <div class="d-flex justify-content-between">
+                        <span><i class="fas fa-chart-line me-1 text-primary"></i>Ref. Bolsa:</span>
+                        <strong class="text-body" id="lblRefBolsaVigente">--</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><i class="far fa-clock me-1 text-primary"></i>Actualizado:</span>
+                        <strong class="text-body" id="lblFechaVigente">--</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Cliente Seleccionado -->
+        <div class="card shadow border-top border-4 border-primary rounded-4" id="cardClienteSeleccionado">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Cliente Seleccionado</h6>
+                    <button type="button"
+                            id="btnQuitarCliente"
+                            class="btn btn-outline-danger btn-sm rounded-pill px-2 py-0 d-none"
+                            title="Quitar cliente seleccionado">
+                        <i class="fas fa-times me-1"></i>Quitar
+                    </button>
+                </div>
+
+                <!-- Estado vacío -->
+                <div id="divSinCliente" class="text-center py-3">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-2"
+                         style="width: 48px; height: 48px;">
+                        <i class="fas fa-user-check fa-lg"></i>
+                    </div>
+                    <p class="small text-body-secondary mb-0">
+                        Busque y seleccione un cliente en el formulario para visualizar sus datos aquí.
+                    </p>
+                </div>
+
+                <!-- Ficha con datos del cliente -->
+                <div id="divDatosCliente" class="d-none">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span id="lblClienteIniciales"
+                              class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary fw-bold flex-shrink-0"
+                              style="width: 44px; height: 44px; font-size: 0.95rem;">
+                            CL
+                        </span>
+                        <div class="min-w-0">
+                            <div class="fw-bold text-truncate" id="lblClienteNombre">--</div>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">
+                                <i class="fas fa-id-card me-1"></i>CI: <span id="lblClienteCi" class="font-monospace">--</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2 small text-body-secondary border-top pt-3">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <span><i class="fas fa-mobile-alt text-primary me-1"></i>Celular:</span>
+                            <strong class="text-body" id="lblClienteCelular">--</strong>
+                        </div>
+                        <div class="d-flex align-items-start justify-content-between gap-2">
+                            <span class="text-nowrap"><i class="fas fa-map-marker-alt text-primary me-1"></i>Dirección:</span>
+                            <strong class="text-body text-end" id="lblClienteDireccion">--</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: FORMULARIO DE COMPRA -->
+    <div class="col-12 col-lg-8">
+        <div class="card shadow border-top border-4 border-success rounded-4 h-100" id="cardFormCompra">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <div>
+                        <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Datos de la Operación</h6>
+                        <small class="text-body-secondary">Complete el cliente, peso en gramos y medio de pago.</small>
+                    </div>
+                    <i class="fas fa-balance-scale text-success fa-lg"></i>
+                </div>
+
+                <!-- Alerta si aún no existe un precio oficial en BD -->
+                <div id="alertaSinPrecioVigente" class="alert alert-warning py-2 px-3 small d-none align-items-center gap-2 mb-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>
+                        No existe un precio oficial vigente registrado. Puede definir uno en <strong>Configuración → Precio Oro</strong> o activar <strong>Precio Especial</strong>.
+                    </span>
+                </div>
+
+                <form id="frmCompraOro" autocomplete="off" novalidate class="d-flex flex-column flex-grow-1">
+                    <!-- 1. Buscador de Cliente con Select2 -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="cboBuscarCliente" class="form-label fw-semibold small mb-0">
+                                Cliente Vendedor <span class="text-danger">*</span>
+                            </label>
+                            <a asp-controller="Clientes" asp-action="Index" target="_blank" class="small text-decoration-none">
+                                <i class="fas fa-user-plus me-1"></i>Ir a Clientes
+                            </a>
+                        </div>
+                        <select id="cboBuscarCliente" class="form-select" style="width: 100%;"></select>
+                    </div>
+
+                    <!-- 2. Cantidad en Gramos + Precio por Gramo -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label for="txtCantidadGramos" class="form-label fw-semibold small">
+                                Cantidad de Oro (Gramos) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-weight-hanging text-success"></i></span>
+                                <input type="text"
+                                       inputmode="decimal"
+                                       class="form-control fw-semibold"
+                                       id="txtCantidadGramos"
+                                       maxlength="14"
+                                       placeholder="Ej: 12.500"
+                                       required />
+                                <span class="input-group-text fw-semibold">g</span>
+                            </div>
+                            <div class="form-text small" id="previewGramos">
+                                Permite hasta 3 decimales (ej: 0.750 o 12.500).
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="txtPrecioGramo" class="form-label fw-semibold small">
+                                Precio por Gramo (Bs) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text fw-bold">Bs</span>
+                                <input type="text"
+                                       inputmode="decimal"
+                                       class="form-control fw-semibold"
+                                       id="txtPrecioGramo"
+                                       maxlength="15"
+                                       placeholder="0.00"
+                                       readonly />
+                                <span class="input-group-text" id="iconoEstadoPrecio" title="Precio oficial bloqueado">
+                                    <i class="fas fa-lock text-warning"></i>
+                                </span>
+                            </div>
+                            <div class="form-text small" id="previewPrecioGramo">
+                                Precio oficial vigente. Use "Precio Especial" si requiere modificarlo.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Total Calculado + Medio de Pago -->
+                    <div class="row g-3 mb-3 align-items-stretch">
+                        <div class="col-12 col-md-6">
+                            <div class="border border-success border-opacity-50 rounded-4 p-3 h-100 d-flex flex-column justify-content-center bg-success bg-opacity-10">
+                                <span class="text-uppercase small fw-bold text-body-secondary">
+                                    <i class="fas fa-calculator text-success me-1"></i>Total a Pagar
+                                </span>
+                                <div class="fs-3 fw-bold text-success mt-1" id="lblTotalBs">Bs 0.00</div>
+                                <small class="text-body-secondary" id="lblDetalleCalculo">0.000 g × Bs 0.00</small>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="border rounded-4 p-3 h-100 d-flex flex-column justify-content-center">
+                                <label class="form-label fw-semibold small mb-2">
+                                    Medio de Pago <span class="text-danger">*</span>
+                                </label>
+                                <div class="btn-group w-100" role="group" aria-label="Medio de pago">
+                                    <input type="radio" class="btn-check" name="rbTipoPago" id="rbEfectivo" value="Efectivo" checked />
+                                    <label class="btn btn-outline-success" for="rbEfectivo">
+                                        <i class="fas fa-money-bill-wave me-1"></i>Efectivo
+                                    </label>
+
+                                    <input type="radio" class="btn-check" name="rbTipoPago" id="rbQr" value="QR" />
+                                    <label class="btn btn-outline-primary" for="rbQr">
+                                        <i class="fas fa-qrcode me-1"></i>QR
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Observación -->
+                    <div class="mb-4">
+                        <label for="txtObservacion" class="form-label fw-semibold small">
+                            Observación <span class="text-body-secondary fw-normal">(Opcional)</span>
+                        </label>
+                        <textarea class="form-control"
+                                  id="txtObservacion"
+                                  rows="2"
+                                  maxlength="300"
+                                  placeholder="Ej: Compra en mostrador, detalle de precio especial o referencia de pago QR..."></textarea>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-auto pt-3 border-top">
+                        <button type="button" id="btnLimpiarCompra" class="btn btn-outline-secondary rounded-pill px-4">
+                            <i class="fas fa-eraser me-1"></i>Limpiar
+                        </button>
+                        <button type="submit" id="btnRegistrarCompra" class="btn btn-success rounded-pill px-4 shadow-sm">
+                            <i class="fas fa-check-circle me-1"></i>Registrar Compra
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/RegistrarCompra.js" asp-append-version="true"></script>
+}

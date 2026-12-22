@@ -255,19 +255,31 @@
                         </div>
                     </li>
 
+                    @{
+                        bool menuComprasAbierto = EsControlador("Compras");
+                    }
                     <li class="nav-item has-submenu">
-                        <a class="nav-link text-white-50 d-flex align-items-center gap-2 collapsed" href="#asistenteSubmenu"
-                           data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="asistenteSubmenu">
-                            <i class="fas fa-gem fa-fw"></i>
-                            <span>Compras de Oro</span>
+                        <a class="nav-link d-flex align-items-center gap-2 @(menuComprasAbierto ? "text-white" : "text-white-50 collapsed")"
+                           href="#compraOroSubmenu" data-bs-toggle="collapse" role="button"
+                           aria-expanded="@(menuComprasAbierto ? "true" : "false")"
+                           aria-controls="compraOroSubmenu">
+                            <i class="fas fa-gem fa-fw @(menuComprasAbierto ? "text-primary" : "")"></i>
+                            <span class="@(menuComprasAbierto ? "fw-semibold" : "")">Compras de Oro</span>
                             <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
                         </a>
-                        <div class="collapse" id="asistenteSubmenu">
+                        <div class="collapse @(menuComprasAbierto ? "show" : "")" id="compraOroSubmenu">
                             <ul class="nav flex-column sidebar-submenu">
+                                <li class="nav-item">
+                                    <a asp-controller="Compras" asp-action="Registrar"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Compras", "Registrar") ? "active" : "")">
+                                        <i class="@(EsRuta("Compras", "Registrar") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                        <span>Registrar Compra</span>
+                                    </a>
+                                </li>
                                 <li class="nav-item">
                                     <a href="#" class="nav-link d-flex align-items-center gap-2">
                                         <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Registro</span>
+                                        <span>Listado de Compras</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">

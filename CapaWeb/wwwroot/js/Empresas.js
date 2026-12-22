@@ -3,7 +3,6 @@ let tablaData = null;
 let idEditar = 0;
 
 $(function () {
-    inicializarTablaEmpresas();
     listarEmpresas();
 
     // Foco exacto al terminar la animación de apertura del modal
@@ -12,16 +11,41 @@ $(function () {
     });
 });
 
-function inicializarTablaEmpresas() {
+function listarEmpresas() {
     tablaData = $('#tbData').DataTable({
         responsive: true,
-        autoWidth: false,
+        processing: true,
+        // autoWidth: false,
         ordering: false,
         pageLength: 10,
-        language: {
-            url: '/assets/plugins/datatables.net/es-ES.json',
-            emptyTable: 'No existen empresas registradas.',
-            zeroRecords: 'No se encontraron coincidencias.'
+        ajax: {
+            url: '/Empresas/Listar',
+            type: 'GET',
+            dataType: 'json',
+            dataSrc: function (json) {
+                if (!json || !json.Estado) {
+                    Toast.fire({
+                        icon: json?.Valor || 'warning',
+                        title: json?.Mensaje || 'No se pudo listar las empresas'
+                    });
+                    return [];
+                }
+
+                const lista = json.Data || [];
+                const activos = lista.filter(u => u.Activo).length;
+
+                $('#lblTotalEmpresas').text(lista.length);
+                $('#lblActivasEmpresas').text(activos); // <-- con "a", igual que en la vista
+
+                return lista;
+            },
+            error: function (xhr) {
+                if (xhr.status === 401) {
+                    manejarSesionExpirada();
+                    return;
+                }
+                Toast.fire({ icon: 'error', title: 'Error al cargar el listado de empresas.' });
+            }
         },
         columns: [
             {
@@ -130,53 +154,13 @@ function inicializarTablaEmpresas() {
                         </button>`;
                 }
             }
-        ]
+        ],
+        language: {
+            url: '/assets/plugins/datatables.net/es-ES.json',
+            emptyTable: 'No existen empresas registradas.',
+            zeroRecords: 'No se encontraron coincidencias.'
+        }
     });
-}
-
-async function listarEmpresas() {
-    const $card = $('#cardEmpresas');
-    $card.LoadingOverlay('show');
-
-    try {
-        const response = await fetch('/Empresas/Listar', {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-        });
-
-        if (response.status === 401) {
-            manejarSesionExpirada();
-            return;
-        }
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const resp = await response.json();
-
-        if (!resp || !resp.Estado) {
-            Toast.fire({
-                icon: resp?.Valor || 'warning',
-                title: resp?.Mensaje || 'No fue posible listar las empresas.'
-            });
-            return;
-        }
-
-        const lista = resp.Data || [];
-        const total = lista.length;
-        const activas = lista.filter(x => x.Activo).length;
-
-        $('#lblTotalEmpresas').text(total);
-        $('#lblActivasEmpresas').text(activas);
-
-        tablaData.clear().rows.add(lista).draw();
-    } catch (err) {
-        console.error('Error al listar empresas:', err);
-        Toast.fire({ icon: 'error', title: 'Error de comunicación al cargar las empresas.' });
-    } finally {
-        $card.LoadingOverlay('hide');
-    }
 }
 
 function limpiarFormulario() {
@@ -288,7 +272,9 @@ $('#frmEmpresa').on('submit', async function (e) {
 
         if (resp.Estado) {
             $('#modalEmpresa').modal('hide');
-            await listarEmpresas();
+            if (tablaData) {
+                tablaData.ajax.reload(null, false);
+            }
         }
     } catch (err) {
         console.error('Error al guardar empresa:', err);

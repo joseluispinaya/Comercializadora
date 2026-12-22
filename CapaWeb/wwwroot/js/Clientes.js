@@ -22,7 +22,7 @@ function obtenerIniciales(nombreCompleto) {
 function inicializarTablaClientes() {
     tablaData = $('#tbData').DataTable({
         responsive: true,
-        autoWidth: false,
+        // autoWidth: false,
         serverSide: true,
         processing: true,
         ordering: false,

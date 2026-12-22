@@ -4,6 +4,12 @@ let idEditar = 0;
 
 $(function () {
     inicializarTablaClientes();
+
+    // Se dispara exactamente cuando termina la animación del modal y el focus trap de Bootstrap
+    $('#modalCliente').on('shown.bs.modal', function () {
+    // $('#txtNroCi').trigger('focus');
+        if (idEditar === 0) { $('#txtNroCi').trigger('focus'); }
+    });
 });
 
 function obtenerIniciales(nombreCompleto) {
@@ -167,16 +173,32 @@ function limpiarFormulario() {
     $('#modalCliente').find('.model').val('');
 }
 
-// Abrir modal para nuevo registro
-$('#addClienteBtn').on('click', function () {
-    idEditar = 0;
-    $('#modalClienteLabel').html('<i class="fas fa-user-plus me-2"></i>Registrar Cliente');
+function abrirModalCliente(cliente) {
     limpiarFormulario();
-    $('#chkActivoCliente').prop('checked', true);
-    $('#divEstadoCliente').addClass('d-none');
+
+    if (!cliente) {
+        idEditar = 0;
+        $('#modalClienteLabel').html('<i class="fas fa-user-plus me-2"></i>Registrar Cliente');
+        $('#chkActivoCliente').prop('checked', true);
+        $('#divEstadoCliente').addClass('d-none');
+    } else {
+        idEditar = cliente.IdCliente;
+        $('#modalClienteLabel').html('<i class="fas fa-user-edit me-2"></i>Editar Cliente');
+        $('#txtNroCi').val(cliente.NroCi || '');
+        $('#txtNombres').val(cliente.Nombres || '');
+        $('#txtApellidos').val(cliente.Apellidos || '');
+        $('#txtCelular').val(cliente.Celular || '');
+        $('#txtDireccion').val(cliente.Direccion || '');
+        $('#chkActivoCliente').prop('checked', !!cliente.Activo);
+        $('#divEstadoCliente').removeClass('d-none');
+    }
 
     $('#modalCliente').modal('show');
-    setTimeout(() => $('#txtNroCi').trigger('focus'), 450);
+}
+
+// Abrir modal para nuevo registro
+$('#addClienteBtn').on('click', function () {
+    abrirModalCliente(null);
 });
 
 // Abrir modal para editar
@@ -189,18 +211,7 @@ $('#tbData tbody').on('click', '.btn-editar', function () {
     const data = tablaData.row(fila).data();
     if (!data) return;
 
-    idEditar = data.IdCliente;
-    $('#modalClienteLabel').html('<i class="fas fa-user-edit me-2"></i>Editar Cliente');
-
-    $('#txtNroCi').val(data.NroCi || '');
-    $('#txtNombres').val(data.Nombres || '');
-    $('#txtApellidos').val(data.Apellidos || '');
-    $('#txtCelular').val(data.Celular || '');
-    $('#txtDireccion').val(data.Direccion || '');
-    $('#chkActivoCliente').prop('checked', !!data.Activo);
-    $('#divEstadoCliente').removeClass('d-none');
-
-    $('#modalCliente').modal('show');
+    abrirModalCliente(data);
 });
 
 // Guardar / Editar (soporta clic en botón o tecla Enter)

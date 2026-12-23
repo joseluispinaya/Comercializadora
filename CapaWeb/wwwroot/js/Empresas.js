@@ -15,7 +15,7 @@ function listarEmpresas() {
     tablaData = $('#tbData').DataTable({
         responsive: true,
         processing: true,
-        // autoWidth: false,
+        autoWidth: false,
         ordering: false,
         pageLength: 10,
         ajax: {

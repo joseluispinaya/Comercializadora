@@ -14,8 +14,4 @@
     <ProjectReference Include="..\CapaDomain\CapaDomain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Helpers\" />
-  </ItemGroup>
-
 </Project>

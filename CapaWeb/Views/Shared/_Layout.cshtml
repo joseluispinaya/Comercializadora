@@ -9,8 +9,7 @@
         string.Equals(currentController, ctrl, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(currentAction, act, StringComparison.OrdinalIgnoreCase);
 
-    // Ajusta el IdRol o el nombre exacto de tu tabla Roles si difiere
-    bool esResponsable = User.GetIdRol() == 1;
+    bool esAdmin = User.GetIdRol() == 1;
 }
 
 <!DOCTYPE html>
@@ -127,7 +126,7 @@
                     </li>
                     
                     <!-- ocultar para Operador -->
-                    @if (esResponsable)
+                    @if (esAdmin)
                     {
                         bool menuUsuariosAbierto = EsControlador("Usuarios");
 
@@ -167,7 +166,7 @@
                         </li>
                     }
 
-                    @if (esResponsable)
+                    @if (esAdmin)
                     {
                         bool menuConfigAbierto = EsControlador("Configuracion");
 
@@ -277,8 +276,9 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
+                                    <a asp-controller="Compras" asp-action="Index"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Compras", "Index") ? "active" : "")">
+                                        <i class="@(EsRuta("Compras", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
                                         <span>Listado de Compras</span>
                                     </a>
                                 </li>
@@ -332,6 +332,10 @@
             </div>
         </main>
     </div>
+
+    <script>
+        const ES_ADMIN = @(esAdmin ? "true" : "false");
+    </script>
 
     <!-- Vendors JS Base -->
     <script src="~/assets/js/jquery.min.js"></script>

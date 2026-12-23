@@ -1,0 +1,271 @@
+﻿@{
+    ViewData["Title"] = "Registrar Préstamo";
+}
+
+@section Estilos {
+    <link href="~/assets/plugins/flatpickr/flatpickr.min.css" rel="stylesheet" />
+}
+
+<!-- Encabezado compacto -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-4 bg-primary-subtle text-primary shadow-sm"
+             style="width: 44px; height: 44px;">
+            <i class="fas fa-hand-holding-usd fa-lg"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold mb-0">Registrar Préstamo</h4>
+            <small class="text-body-secondary">
+                Otorga un préstamo calculando el interés referencial y genera el comprobante inmediato.
+            </small>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="Prestamos" asp-action="Pagos"
+           class="btn btn-outline-success btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2">
+            <i class="fas fa-cash-register"></i>
+            <span>Registrar Pago</span>
+        </a>
+        <a asp-controller="Prestamos" asp-action="Index"
+           class="btn btn-outline-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2">
+            <i class="fas fa-list"></i>
+            <span>Lista Préstamos</span>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- COLUMNA IZQUIERDA: FICHA DEL CLIENTE + SITUACIÓN CREDITICIA -->
+    <div class="col-12 col-lg-4">
+        <div class="card shadow-sm border-top border-4 border-primary rounded-4" id="cardClienteSeleccionado">
+            <div class="card-body p-3 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                    <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">
+                        <i class="fas fa-user-check text-primary me-1"></i>Cliente Solicitante
+                    </h6>
+                    <button type="button"
+                            id="btnQuitarCliente"
+                            class="btn btn-outline-danger btn-sm rounded-pill px-2 py-0 d-none"
+                            title="Quitar cliente seleccionado">
+                        <i class="fas fa-times me-1"></i>Quitar
+                    </button>
+                </div>
+
+                <!-- Estado vacío -->
+                <div id="divSinCliente" class="text-center my-auto py-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-2"
+                         style="width: 48px; height: 48px;">
+                        <i class="fas fa-user-tag fa-lg"></i>
+                    </div>
+                    <p class="small text-body-secondary mb-0">
+                        Busque y seleccione un cliente para ver sus datos y verificar si tiene deudas activas.
+                    </p>
+                </div>
+
+                <!-- Datos del cliente seleccionado -->
+                <div id="divDatosCliente" class="d-none">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span id="lblClienteIniciales"
+                              class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary fw-bold flex-shrink-0"
+                              style="width: 42px; height: 42px; font-size: 0.9rem;">
+                            CL
+                        </span>
+                        <div class="min-w-0">
+                            <div class="fw-bold text-truncate" id="lblClienteNombre">--</div>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">
+                                <i class="fas fa-id-card me-1"></i>CI: <span id="lblClienteCi" class="font-monospace">--</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column gap-1 small text-body-secondary border-top pt-2 mb-3">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span><i class="fas fa-mobile-alt text-primary me-1"></i>Celular:</span>
+                            <strong class="text-body" id="lblClienteCelular">--</strong>
+                        </div>
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="text-nowrap"><i class="fas fa-map-marker-alt text-primary me-1"></i>Dirección:</span>
+                            <strong class="text-body text-end text-truncate" id="lblClienteDireccion" style="max-width: 190px;">--</strong>
+                        </div>
+                    </div>
+
+                    <!-- Mini indicador de historial crediticio del cliente -->
+                    <div class="border rounded-3 p-2 small" id="boxHistorialCliente">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="fw-bold text-uppercase text-body-secondary" style="font-size: 0.72rem;">
+                                <i class="fas fa-history me-1"></i>Estado Crediticio
+                            </span>
+                            <span class="badge rounded-pill text-bg-secondary" id="badgeEstadoCredito">Consultando...</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-body-secondary">Préstamos activos:</span>
+                            <strong id="lblPrestamosActivos">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-body-secondary">Saldo pendiente:</span>
+                            <strong class="text-danger" id="lblSaldoDeudaCliente">Bs 0.00</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: FORMULARIO COMPACTO -->
+    <div class="col-12 col-lg-8">
+        <div class="card shadow-sm border-top border-4 border-success rounded-4 h-100" id="cardFormPrestamo">
+            <div class="card-body p-3 p-md-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <div>
+                        <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Condiciones del Préstamo</h6>
+                        <small class="text-body-secondary">Ingrese capital y porcentaje (o interés fijo en Bs) para calcular el total.</small>
+                    </div>
+                    <i class="fas fa-file-invoice-dollar text-success fa-lg"></i>
+                </div>
+
+                <form id="frmPrestamo" autocomplete="off" novalidate class="d-flex flex-column flex-grow-1">
+                    <!-- Fila 1: Cliente (Select2) + Fecha de Cancelación -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-md-8">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="cboBuscarCliente" class="form-label fw-semibold small mb-0">
+                                    Cliente <span class="text-danger">*</span>
+                                </label>
+                                <a asp-controller="Clientes" asp-action="Index" target="_blank" class="small text-decoration-none">
+                                    <i class="fas fa-user-plus me-1"></i>Nuevo Cliente
+                                </a>
+                            </div>
+                            <select id="cboBuscarCliente" class="form-select" style="width: 100%;"></select>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="txtFechaCancelacion" class="form-label fw-semibold small mb-1">
+                                Fecha Cancelación <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-calendar-check text-primary"></i></span>
+                                <input type="text"
+                                       class="form-control fw-semibold"
+                                       id="txtFechaCancelacion"
+                                       placeholder="dd/mm/aaaa"
+                                       readonly />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fila 2: Capital + % Interés + Interés Bs + Monto Total -->
+                    <div class="row g-2 mb-1">
+                        <div class="col-6 col-md-3">
+                            <label for="txtMontoCapital" class="form-label fw-semibold small mb-1">
+                                Capital (Bs) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text fw-bold">Bs</span>
+                                <input type="text"
+                                       inputmode="decimal"
+                                       class="form-control fw-semibold"
+                                       id="txtMontoCapital"
+                                       maxlength="14"
+                                       placeholder="Ej: 20000" />
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-2">
+                            <label for="txtPorcentajeInteres" class="form-label fw-semibold small mb-1">
+                                Interés (%)
+                            </label>
+                            <div class="input-group input-group-sm">
+                                <input type="text"
+                                       inputmode="decimal"
+                                       class="form-control fw-semibold text-primary"
+                                       id="txtPorcentajeInteres"
+                                       maxlength="7"
+                                       placeholder="Ej: 5" />
+                                <span class="input-group-text fw-bold text-primary">%</span>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-3">
+                            <label for="txtMontoInteres" class="form-label fw-semibold small mb-1">
+                                Interés (Bs)
+                            </label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text fw-bold text-warning">Bs</span>
+                                <input type="text"
+                                       inputmode="decimal"
+                                       class="form-control fw-semibold text-warning"
+                                       id="txtMontoInteres"
+                                       maxlength="14"
+                                       placeholder="0.00"
+                                       readonly />
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-4">
+                            <label for="txtMontoTotal" class="form-label fw-semibold small mb-1">
+                                Monto Total
+                            </label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text fw-bold text-success">Bs</span>
+                                <input type="text"
+                                       class="form-control fw-bold text-success"
+                                       id="txtMontoTotal"
+                                       value="0.00"
+                                       readonly />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Línea única de validación / vista previa del cálculo -->
+                    <div class="small mb-3 text-body-secondary" id="lblResumenCalculo">
+                        <i class="fas fa-info-circle me-1"></i>El porcentaje es solo referencial; se guardará el capital e interés fijo en Bs.
+                    </div>
+
+                    <!-- Fila 3: Garantía + Observación lado a lado -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label for="txtGarantia" class="form-label fw-semibold small mb-1">
+                                Garantía <span class="text-body-secondary fw-normal">(Opcional)</span>
+                            </label>
+                            <textarea class="form-control form-control-sm"
+                                      id="txtGarantia"
+                                      rows="2"
+                                      maxlength="300"
+                                      placeholder="Ej: Joya de oro, documento de vehículo, compromiso verbal..."></textarea>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="txtObservacion" class="form-label fw-semibold small mb-1">
+                                Observación <span class="text-body-secondary fw-normal">(Opcional)</span>
+                            </label>
+                            <textarea class="form-control form-control-sm"
+                                      id="txtObservacion"
+                                      rows="2"
+                                      maxlength="300"
+                                      placeholder="Acuerdos adicionales o notas del préstamo..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-auto pt-3 border-top">
+                        <button type="button" id="btnLimpiarPrestamo" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                            <i class="fas fa-eraser me-1"></i>Limpiar
+                        </button>
+                        <button type="submit" id="btnRegistrarPrestamo" class="btn btn-success btn-sm rounded-pill px-4 shadow-sm">
+                            <i class="fas fa-check-circle me-1"></i>Registrar Préstamo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/plugins/flatpickr/flatpickr.min.js"></script>
+    <script src="~/assets/plugins/flatpickr/es.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="~/js/DocumentoPrestamo.js" asp-append-version="true"></script>
+    <script src="~/js/RegistrarPrestamo.js" asp-append-version="true"></script>
+}

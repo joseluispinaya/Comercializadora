@@ -1,17 +1,12 @@
 ﻿using CapaApplication.DTOs;
+using CapaApplication.Helpers;
 using CapaApplication.Interfaces;
 using CapaApplication.Responses;
-using System.Globalization;
 
 namespace CapaApplication.Services;
 
 public class CompraOroService(ICompraOroRepository compraOroRepository)
 {
-    private static readonly HashSet<string> TiposPagoPermitidos = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "Efectivo", "QR"
-    };
-
     public async Task<Respuesta<DtoCompraRegistrada>> RegistrarCompraAsync(DtoRegistrarCompraOro compra, int idUsuario)
     {
         if (compra is null)
@@ -29,26 +24,21 @@ public class CompraOroService(ICompraOroRepository compraOroRepository)
         if (compra.PrecioGramo <= 0)
             return Respuesta<DtoCompraRegistrada>.Fail("El precio por gramo debe ser mayor a 0.", "warning");
 
-        compra.TipoPago = NormalizarTipoPago(compra.TipoPago) ?? string.Empty;
+        compra.TipoPago = ValidacionHelper.NormalizarTipoPago(compra.TipoPago) ?? string.Empty;
         if (string.IsNullOrEmpty(compra.TipoPago))
             return Respuesta<DtoCompraRegistrada>.Fail("El tipo de pago debe ser Efectivo o QR.", "warning");
 
-        compra.CantidadGramos = Math.Round(compra.CantidadGramos, 3, MidpointRounding.AwayFromZero);
-        compra.PrecioGramo = Math.Round(compra.PrecioGramo, 2, MidpointRounding.AwayFromZero);
+        compra.CantidadGramos = ValidacionHelper.RedondearGramos(compra.CantidadGramos);
+        compra.PrecioGramo = ValidacionHelper.RedondearBs(compra.PrecioGramo);
 
-        if (compra.TotalBs.HasValue && compra.TotalBs.Value > 0)
-        {
-            compra.TotalBs = Math.Round(compra.TotalBs.Value, 2, MidpointRounding.AwayFromZero);
-        }
-        else
-        {
-            compra.TotalBs = Math.Round(compra.CantidadGramos * compra.PrecioGramo, 2, MidpointRounding.AwayFromZero);
-        }
+        compra.TotalBs = compra.TotalBs.HasValue && compra.TotalBs.Value > 0
+            ? ValidacionHelper.RedondearBs(compra.TotalBs.Value)
+            : ValidacionHelper.RedondearBs(compra.CantidadGramos * compra.PrecioGramo);
 
         if (compra.TotalBs <= 0)
             return Respuesta<DtoCompraRegistrada>.Fail("El total en Bolivianos debe ser mayor a 0.", "warning");
 
-        compra.Observacion = string.IsNullOrWhiteSpace(compra.Observacion) ? null : compra.Observacion.Trim();
+        compra.Observacion = ValidacionHelper.LimpiarOpcional(compra.Observacion);
         if (compra.Observacion is not null && compra.Observacion.Length > 300)
             return Respuesta<DtoCompraRegistrada>.Fail("La observación no puede superar los 300 caracteres.", "warning");
 
@@ -59,54 +49,24 @@ public class CompraOroService(ICompraOroRepository compraOroRepository)
     {
         request ??= new DtoFiltroComprasRequest();
 
-        DateTime? fInicio = null;
-        DateTime? fFin = null;
-
-        if (!string.IsNullOrWhiteSpace(request.FechaInicioStr))
-        {
-            if (!DateTime.TryParseExact(
-                    request.FechaInicioStr.Trim(),
-                    "dd/MM/yyyy",
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var dtIni))
-            {
-                return Respuesta<List<DtoCompraOro>>.Fail("La fecha de inicio no es válida (dd/MM/yyyy).", "warning", []);
-            }
-            fInicio = dtIni;
-        }
-
-        if (!string.IsNullOrWhiteSpace(request.FechaFinStr))
-        {
-            if (!DateTime.TryParseExact(
-                    request.FechaFinStr.Trim(),
-                    "dd/MM/yyyy",
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var dtFin))
-            {
-                return Respuesta<List<DtoCompraOro>>.Fail("La fecha de fin no es válida (dd/MM/yyyy).", "warning", []);
-            }
-            fFin = dtFin;
-        }
-
-        if (fInicio.HasValue && fFin.HasValue && fInicio.Value > fFin.Value)
-            return Respuesta<List<DtoCompraOro>>.Fail("La fecha de inicio no puede ser mayor que la fecha de fin.", "warning", []);
+        var rango = ValidacionHelper.ParsearRangoFechas(request.FechaInicioStr, request.FechaFinStr);
+        if (!rango.Valido)
+            return Respuesta<List<DtoCompraOro>>.Fail(rango.Error!, "warning", []);
 
         string? tipoPago = null;
         if (!string.IsNullOrWhiteSpace(request.TipoPago))
         {
-            tipoPago = NormalizarTipoPago(request.TipoPago);
+            tipoPago = ValidacionHelper.NormalizarTipoPago(request.TipoPago);
             if (tipoPago is null)
                 return Respuesta<List<DtoCompraOro>>.Fail("El filtro de tipo de pago no es válido.", "warning", []);
         }
 
         int idCliente = Math.Max(0, request.IdCliente);
-        string? buscar = string.IsNullOrWhiteSpace(request.Buscar) ? null : request.Buscar.Trim();
+        string? buscar = ValidacionHelper.LimpiarOpcional(request.Buscar);
 
         return await compraOroRepository.ListarComprasAsync(
-            fInicio,
-            fFin,
+            rango.FechaInicio,
+            rango.FechaFin,
             idCliente,
             tipoPago,
             buscar,
@@ -134,17 +94,5 @@ public class CompraOroService(ICompraOroRepository compraOroRepository)
             return Respuesta<bool>.Fail("El motivo de anulación no puede superar los 200 caracteres.", "warning", false);
 
         return await compraOroRepository.AnularCompraAsync(dto.IdCompra, motivo);
-    }
-
-    private static string? NormalizarTipoPago(string? tipoPago)
-    {
-        if (string.IsNullOrWhiteSpace(tipoPago))
-            return null;
-
-        var limpio = tipoPago.Trim();
-        if (!TiposPagoPermitidos.Contains(limpio))
-            return null;
-
-        return limpio.Equals("QR", StringComparison.OrdinalIgnoreCase) ? "QR" : "Efectivo";
     }
 }

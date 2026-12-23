@@ -1,0 +1,335 @@
+﻿@{
+    ViewData["Title"] = "Registrar Pago de Préstamo";
+}
+
+@section Estilos {
+    <style>
+        .item-prestamo {
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+            .item-prestamo:hover {
+                transform: translateY(-1px);
+            }
+
+            .item-prestamo.activo {
+                border-color: var(--bs-primary) !important;
+                box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.18);
+            }
+    </style>
+}
+
+<!-- Encabezado compacto -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-4 bg-success-subtle text-success shadow-sm"
+             style="width: 44px; height: 44px;">
+            <i class="fas fa-cash-register fa-lg"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold mb-0">Registrar Pago de Préstamo</h4>
+            <small class="text-body-secondary">
+                Busca al cliente, selecciona el préstamo a abonar, registra el pago e imprime el ticket de 80 mm.
+            </small>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="Prestamos" asp-action="Registrar"
+           class="btn btn-outline-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2">
+            <i class="fas fa-plus"></i>
+            <span>Nuevo Préstamo</span>
+        </a>
+        <a asp-controller="Prestamos" asp-action="Index"
+           class="btn btn-outline-secondary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2">
+            <i class="fas fa-list"></i>
+            <span>Lista Préstamos</span>
+        </a>
+    </div>
+</div>
+
+<!-- Tarjeta superior: Buscador de cliente + Resumen crediticio -->
+<div class="card shadow-sm border-top border-4 border-primary rounded-4 mb-3" id="cardBuscadorCliente">
+    <div class="card-body p-3">
+        <div class="row g-3 align-items-center">
+            <div class="col-12 col-lg-5">
+                <label for="cboBuscarCliente" class="form-label fw-semibold small mb-1 text-body-secondary">
+                    <i class="fas fa-search text-primary me-1"></i>Buscar Cliente (CI, Nombre o Apellido)
+                </label>
+                <select id="cboBuscarCliente" class="form-select" style="width: 100%;"></select>
+            </div>
+
+            <div class="col-12 col-lg-7">
+                <!-- Estado sin cliente -->
+                <div id="divResumenVacio" class="text-body-secondary small d-flex align-items-center gap-2 py-2">
+                    <i class="fas fa-info-circle text-primary"></i>
+                    <span>Seleccione un cliente para visualizar sus préstamos activos y registrar abonos.</span>
+                </div>
+
+                <!-- Resumen del cliente seleccionado -->
+                <div id="divResumenCliente" class="d-none">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <span class="fw-bold text-truncate" id="lblResumenNombre">--</span>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle font-monospace">
+                                CI: <span id="lblResumenCi">--</span>
+                            </span>
+                            <span class="small text-body-secondary d-none d-sm-inline" id="lblResumenCelular"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge rounded-pill text-bg-secondary px-3 py-2 fw-semibold">
+                            <i class="fas fa-file-contract me-1"></i>Activos: <span id="lblResumenActivos">0</span>
+                        </span>
+                        <span class="badge rounded-pill text-bg-primary bg-opacity-75 px-3 py-2 fw-semibold">
+                            <i class="fas fa-coins me-1"></i>Total: <span id="lblResumenTotal">Bs 0.00</span>
+                        </span>
+                        <span class="badge rounded-pill text-bg-success bg-opacity-75 px-3 py-2 fw-semibold">
+                            <i class="fas fa-check-circle me-1"></i>Abonado: <span id="lblResumenAbonado">Bs 0.00</span>
+                        </span>
+                        <span class="badge rounded-pill text-bg-danger px-3 py-2 fw-semibold">
+                            <i class="fas fa-exclamation-circle me-1"></i>Deuda Total: <span id="lblResumenSaldo">Bs 0.00</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cuerpo principal: Lista de Préstamos (Izquierda) + Panel de Abono e Historial (Derecha) -->
+<div class="row g-3">
+    <!-- COLUMNA IZQUIERDA: PRÉSTAMOS DEL CLIENTE -->
+    <div class="col-12 col-lg-5">
+        <div class="card shadow-sm border-top border-4 border-warning rounded-4 h-100" id="cardPrestamosCliente">
+            <div class="card-header bg-transparent border-bottom py-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-hand-holding-usd text-warning"></i>
+                        <h6 class="fw-bold mb-0 text-uppercase small">Préstamos del Cliente</h6>
+                    </div>
+
+                    <div class="form-check form-switch m-0 small">
+                        <input class="form-check-input" type="checkbox" role="switch" id="chkSoloPendientes" checked />
+                        <label class="form-check-label text-body-secondary" for="chkSoloPendientes">
+                            Solo con saldo
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-3">
+                <div id="listaPrestamosCliente" class="d-flex flex-column gap-2" style="max-height: 540px; overflow-y: auto;">
+                    <div class="text-center text-body-secondary py-5 small">
+                        <i class="fas fa-user-search fa-2x mb-2 opacity-50 d-block"></i>
+                        Busque un cliente en la parte superior para listar sus préstamos.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: FORMULARIO DE ABONO + HISTORIAL DE PAGOS -->
+    <div class="col-12 col-lg-7">
+        <!-- Placeholder inicial -->
+        <div class="card shadow-sm border-top border-4 border-success rounded-4 h-100" id="cardPlaceholderPago">
+            <div class="card-body d-flex flex-column align-items-center justify-content-center text-center py-5 text-body-secondary">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success mb-3"
+                     style="width: 56px; height: 56px;">
+                    <i class="fas fa-hand-pointer fa-lg"></i>
+                </div>
+                <h6 class="fw-bold text-body mb-1">Seleccione un préstamo</h6>
+                <p class="small mb-0" style="max-width: 340px;">
+                    Haga clic sobre uno de los préstamos del cliente para registrar un abono, consultar su historial de pagos o reimprimir recibos.
+                </p>
+            </div>
+        </div>
+
+        <!-- Contenido activo al seleccionar un préstamo -->
+        <div id="panelDetallePago" class="d-none">
+            <!-- Tarjeta 1: Formulario de Registro de Abono -->
+            <div class="card shadow-sm border-top border-4 border-success rounded-4 mb-3" id="cardFormPago">
+                <div class="card-body p-3 p-md-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 border-bottom">
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fs-5 fw-bold text-primary font-monospace" id="lblPagoCodigo">--</span>
+                                <span id="badgePagoEstado" class="badge rounded-pill text-bg-warning">Pendiente</span>
+                                <span id="badgePagoVencido" class="badge rounded-pill text-bg-danger d-none">
+                                    <i class="fas fa-clock me-1"></i>Vencido
+                                </span>
+                            </div>
+                            <small class="text-body-secondary">
+                                Emisión: <strong id="lblPagoFechaEmision">--</strong> &nbsp;|&nbsp;
+                                Límite: <strong id="lblPagoFechaLimite">--</strong>
+                            </small>
+                        </div>
+
+                        <div class="text-end">
+                            <span class="small text-body-secondary d-block">Saldo Pendiente Actual</span>
+                            <span class="fs-4 fw-bold text-danger" id="lblSaldoActual">Bs 0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Mini barra de totales del préstamo -->
+                    <div class="row g-2 mb-3 text-center">
+                        <div class="col-4">
+                            <div class="border rounded-3 p-2">
+                                <div class="text-body-secondary" style="font-size: 0.72rem;">Total Préstamo</div>
+                                <div class="fw-bold small" id="lblPagoMontoTotal">Bs 0.00</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded-3 p-2">
+                                <div class="text-body-secondary" style="font-size: 0.72rem;">Total Abonado</div>
+                                <div class="fw-bold small text-success" id="lblPagoTotalAbonado">Bs 0.00</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded-3 p-2">
+                                <div class="text-body-secondary" style="font-size: 0.72rem;">Garantía</div>
+                                <div class="fw-semibold small text-truncate" id="lblPagoGarantia" title="">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aviso si el préstamo ya está completamente pagado -->
+                    <div id="alertaPrestamoPagado" class="alert alert-success d-none align-items-center gap-2 py-2 px-3 small mb-0">
+                        <i class="fas fa-check-circle fa-lg"></i>
+                        <div>
+                            <strong>Este préstamo se encuentra completamente pagado.</strong>
+                            Puedes reimprimir cualquier recibo desde el historial inferior o, si eres Administrador, anular un abono en caso de error.
+                        </div>
+                    </div>
+
+                    <!-- Formulario de Abono -->
+                    <form id="frmPagoPrestamo" autocomplete="off" novalidate>
+                        <div class="row g-2 mb-2">
+                            <div class="col-12 col-sm-6">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="txtMontoPagado" class="form-label fw-semibold small mb-0">
+                                        Monto a Abonar (Bs) <span class="text-danger">*</span>
+                                    </label>
+                                    <button type="button" id="btnSaldarTodo"
+                                            class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold">
+                                        <i class="fas fa-bolt me-1"></i>Saldar todo
+                                    </button>
+                                </div>
+                                <div class="input-group">
+                                    <span class="input-group-text fw-bold text-success">Bs</span>
+                                    <input type="text"
+                                           inputmode="decimal"
+                                           class="form-control fw-bold"
+                                           id="txtMontoPagado"
+                                           maxlength="14"
+                                           placeholder="0.00" />
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                <label for="txtNuevoSaldo" class="form-label fw-semibold small mb-1">
+                                    Saldo Restante (Automático)
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text fw-bold">Bs</span>
+                                    <input type="text"
+                                           class="form-control fw-bold"
+                                           id="txtNuevoSaldo"
+                                           value="0.00"
+                                           readonly />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="small mb-3 text-body-secondary" id="lblPreviewSaldo">
+                            Ingrese el monto que abona el cliente para calcular el saldo restante.
+                        </div>
+
+                        <div class="row g-2 align-items-end mb-3">
+                            <div class="col-12 col-sm-5">
+                                <label class="form-label fw-semibold small mb-1 d-block">
+                                    Medio de Pago <span class="text-danger">*</span>
+                                </label>
+                                <div class="btn-group w-100" role="group" aria-label="Medio de pago">
+                                    <input type="radio" class="btn-check" name="rbTipoPagoAbono" id="rbAbonoEfectivo" value="Efectivo" checked />
+                                    <label class="btn btn-outline-success btn-sm py-2" for="rbAbonoEfectivo">
+                                        <i class="fas fa-money-bill-wave me-1"></i>Efectivo
+                                    </label>
+
+                                    <input type="radio" class="btn-check" name="rbTipoPagoAbono" id="rbAbonoQr" value="QR" />
+                                    <label class="btn btn-outline-primary btn-sm py-2" for="rbAbonoQr">
+                                        <i class="fas fa-qrcode me-1"></i>QR
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-7">
+                                <label for="txtObservacionPago" class="form-label fw-semibold small mb-1">
+                                    Observación <span class="text-body-secondary fw-normal">(Opcional)</span>
+                                </label>
+                                <input type="text"
+                                       class="form-control form-control-sm py-2"
+                                       id="txtObservacionPago"
+                                       maxlength="250"
+                                       placeholder="Ej: Pago parcial en mostrador o ref. QR..." />
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                            <button type="button" id="btnLimpiarAbono" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                <i class="fas fa-eraser me-1"></i>Limpiar
+                            </button>
+                            <button type="submit" id="btnRegistrarAbono" class="btn btn-success btn-sm rounded-pill px-4 shadow-sm">
+                                <i class="fas fa-check-circle me-1"></i>Registrar Abono y Ticket
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tarjeta 2: Historial de Abonos del Préstamo Seleccionado -->
+            <div class="card shadow-sm border-top border-4 border-primary rounded-4" id="cardHistorialAbonos">
+                <div class="card-header bg-transparent border-bottom py-2 px-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h6 class="fw-bold mb-0 text-uppercase small text-body-secondary">
+                            <i class="fas fa-history text-primary me-1"></i>Historial de Abonos del Préstamo
+                        </h6>
+                        <span class="badge rounded-pill text-bg-secondary" id="lblCantidadAbonos">0 abonos</span>
+                    </div>
+                </div>
+
+                <div class="card-body p-3">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.84rem;">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Medio</th>
+                                    <th>Monto</th>
+                                    <th>Usuario / Obs.</th>
+                                    <th class="text-center">Estado</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyHistorialAbonos">
+                                <tr>
+                                    <td colspan="6" class="text-center text-body-secondary py-3">
+                                        No existen abonos registrados para este préstamo.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="~/js/TicketPagoPrestamo.js" asp-append-version="true"></script>
+    <script src="~/js/PagosPrestamo.js" asp-append-version="true"></script>
+}

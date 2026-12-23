@@ -1,17 +1,12 @@
 ﻿using CapaApplication.DTOs;
+using CapaApplication.Helpers;
 using CapaApplication.Interfaces;
 using CapaApplication.Responses;
-using System.Globalization;
 
 namespace CapaApplication.Services;
 
 public class PrestamoService(IPrestamoRepository prestamoRepository)
 {
-    private static readonly HashSet<string> TiposPagoPermitidos = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "Efectivo", "QR"
-    };
-
     public async Task<Respuesta<DtoPrestamoRegistrado>> RegistrarPrestamoAsync(DtoRegistrarPrestamo prestamo, int idUsuario)
     {
         if (prestamo is null)
@@ -29,21 +24,14 @@ public class PrestamoService(IPrestamoRepository prestamoRepository)
         if (prestamo.MontoInteres < 0)
             return Respuesta<DtoPrestamoRegistrado>.Fail("El monto de interés no puede ser negativo.", "warning");
 
-        if (string.IsNullOrWhiteSpace(prestamo.FechaCancelacionStr) ||
-            !DateTime.TryParseExact(
-                prestamo.FechaCancelacionStr.Trim(),
-                "dd/MM/yyyy",
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var fechaCancelacion))
-        {
+        if (!ValidacionHelper.TryParseFecha(prestamo.FechaCancelacionStr, out var fechaCancelacion))
             return Respuesta<DtoPrestamoRegistrado>.Fail("Debe ingresar una fecha de cancelación válida (dd/MM/yyyy).", "warning");
-        }
 
-        prestamo.MontoCapital = Math.Round(prestamo.MontoCapital, 2, MidpointRounding.AwayFromZero);
-        prestamo.MontoInteres = Math.Round(prestamo.MontoInteres, 2, MidpointRounding.AwayFromZero);
-        prestamo.Garantia = string.IsNullOrWhiteSpace(prestamo.Garantia) ? null : prestamo.Garantia.Trim();
-        prestamo.Observacion = string.IsNullOrWhiteSpace(prestamo.Observacion) ? null : prestamo.Observacion.Trim();
+
+        prestamo.MontoCapital = ValidacionHelper.RedondearBs(prestamo.MontoCapital);
+        prestamo.MontoInteres = ValidacionHelper.RedondearBs(prestamo.MontoInteres);
+        prestamo.Garantia = ValidacionHelper.LimpiarOpcional(prestamo.Garantia);
+        prestamo.Observacion = ValidacionHelper.LimpiarOpcional(prestamo.Observacion);
 
         if (prestamo.Garantia is not null && prestamo.Garantia.Length > 300)
             return Respuesta<DtoPrestamoRegistrado>.Fail("La descripción de la garantía no puede superar los 300 caracteres.", "warning");
@@ -58,49 +46,19 @@ public class PrestamoService(IPrestamoRepository prestamoRepository)
     {
         request ??= new DtoFiltroPrestamosRequest();
 
-        DateTime? fInicio = null;
-        DateTime? fFin = null;
-
-        if (!string.IsNullOrWhiteSpace(request.FechaInicioStr))
-        {
-            if (!DateTime.TryParseExact(
-                    request.FechaInicioStr.Trim(),
-                    "dd/MM/yyyy",
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var dtIni))
-            {
-                return Respuesta<List<DtoPrestamo>>.Fail("La fecha de inicio no es válida (dd/MM/yyyy).", "warning", []);
-            }
-            fInicio = dtIni;
-        }
-
-        if (!string.IsNullOrWhiteSpace(request.FechaFinStr))
-        {
-            if (!DateTime.TryParseExact(
-                    request.FechaFinStr.Trim(),
-                    "dd/MM/yyyy",
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var dtFin))
-            {
-                return Respuesta<List<DtoPrestamo>>.Fail("La fecha de fin no es válida (dd/MM/yyyy).", "warning", []);
-            }
-            fFin = dtFin;
-        }
-
-        if (fInicio.HasValue && fFin.HasValue && fInicio.Value > fFin.Value)
-            return Respuesta<List<DtoPrestamo>>.Fail("La fecha de inicio no puede ser mayor que la fecha de fin.", "warning", []);
+        var rango = ValidacionHelper.ParsearRangoFechas(request.FechaInicioStr, request.FechaFinStr);
+        if (!rango.Valido)
+            return Respuesta<List<DtoPrestamo>>.Fail(rango.Error!, "warning", []);
 
         if (request.IdEstadoPago is < 0 or > 3)
             return Respuesta<List<DtoPrestamo>>.Fail("El estado de pago seleccionado no es válido.", "warning", []);
 
         int idCliente = Math.Max(0, request.IdCliente);
-        string? buscar = string.IsNullOrWhiteSpace(request.Buscar) ? null : request.Buscar.Trim();
+        string? buscar = ValidacionHelper.LimpiarOpcional(request.Buscar);
 
         return await prestamoRepository.ListarPrestamosAsync(
-            fInicio,
-            fFin,
+            rango.FechaInicio,
+            rango.FechaFin,
             idCliente,
             request.IdEstadoPago,
             request.SoloDeudores,
@@ -138,12 +96,12 @@ public class PrestamoService(IPrestamoRepository prestamoRepository)
         if (pago.MontoPagado <= 0)
             return Respuesta<DtoPagoPrestamoRegistrado>.Fail("El monto a abonar debe ser mayor a 0.", "warning");
 
-        pago.TipoPago = NormalizarTipoPago(pago.TipoPago) ?? string.Empty;
+        pago.TipoPago = ValidacionHelper.NormalizarTipoPago(pago.TipoPago) ?? string.Empty;
         if (string.IsNullOrEmpty(pago.TipoPago))
             return Respuesta<DtoPagoPrestamoRegistrado>.Fail("El tipo de pago debe ser Efectivo o QR.", "warning");
 
-        pago.MontoPagado = Math.Round(pago.MontoPagado, 2, MidpointRounding.AwayFromZero);
-        pago.Observacion = string.IsNullOrWhiteSpace(pago.Observacion) ? null : pago.Observacion.Trim();
+        pago.MontoPagado = ValidacionHelper.RedondearBs(pago.MontoPagado);
+        pago.Observacion = ValidacionHelper.LimpiarOpcional(pago.Observacion);
 
         if (pago.Observacion is not null && pago.Observacion.Length > 250)
             return Respuesta<DtoPagoPrestamoRegistrado>.Fail("La observación no puede superar los 250 caracteres.", "warning");
@@ -179,17 +137,5 @@ public class PrestamoService(IPrestamoRepository prestamoRepository)
             return Respuesta<bool>.Fail("El motivo de anulación no puede superar los 200 caracteres.", "warning", false);
 
         return await prestamoRepository.AnularPrestamoAsync(dto.IdPrestamo, motivo);
-    }
-
-    private static string? NormalizarTipoPago(string? tipoPago)
-    {
-        if (string.IsNullOrWhiteSpace(tipoPago))
-            return null;
-
-        var limpio = tipoPago.Trim();
-        if (!TiposPagoPermitidos.Contains(limpio))
-            return null;
-
-        return limpio.Equals("QR", StringComparison.OrdinalIgnoreCase) ? "QR" : "Efectivo";
     }
 }

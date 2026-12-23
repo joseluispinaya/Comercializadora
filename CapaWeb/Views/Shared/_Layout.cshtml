@@ -216,32 +216,40 @@
                         </a>
                     </li>
 
-                    <li class="nav-item">
-                        <a href="#" class="nav-link text-white-50 d-flex align-items-center gap-2">
-                            <i class="fas fa-search fa-fw"></i>
-                            <span>Buscador</span>
-                        </a>
-                    </li>
+                    @{
+                        bool menuPrestamosAbierto = EsControlador("Prestamos");
+                    }
 
                     <li class="nav-item has-submenu">
-                        <a class="nav-link text-white-50 d-flex align-items-center gap-2 collapsed" href="#reportesSubmenu"
-                           data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="reportesSubmenu">
-                            <i class="fas fa-hand-holding-usd fa-fw"></i>
-                            <span>Prestamos</span>
+                        <a class="nav-link d-flex align-items-center gap-2 @(menuPrestamosAbierto ? "text-white" : "text-white-50 collapsed")"
+                           href="#prestamosSubmenu" data-bs-toggle="collapse" role="button"
+                           aria-expanded="@(menuPrestamosAbierto ? "true" : "false")"
+                           aria-controls="prestamosSubmenu">
+                            <i class="fas fa-hand-holding-usd fa-fw @(menuPrestamosAbierto ? "text-primary" : "")"></i>
+                            <span class="@(menuPrestamosAbierto ? "fw-semibold" : "")">Préstamos</span>
                             <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
                         </a>
-                        <div class="collapse" id="reportesSubmenu">
+                        <div class="collapse @(menuPrestamosAbierto ? "show" : "")" id="prestamosSubmenu">
                             <ul class="nav flex-column sidebar-submenu">
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Registro</span>
+                                    <a asp-controller="Prestamos" asp-action="Registrar"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Prestamos", "Registrar") ? "active" : "")">
+                                        <i class="@(EsRuta("Prestamos", "Registrar") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                        <span>Registro Préstamo</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Pagos</span>
+                                    <a asp-controller="Prestamos" asp-action="Pagos"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Prestamos", "Pagos") ? "active" : "")">
+                                        <i class="@(EsRuta("Prestamos", "Pagos") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                        <span>Registrar Pago</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Prestamos" asp-action="Index"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Prestamos", "Index") ? "active" : "")">
+                                        <i class="@(EsRuta("Prestamos", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                        <span>Lista Préstamos</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -283,9 +291,10 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Reporte</span>
+                                    <a asp-controller="Compras" asp-action="Reporte"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Compras", "Reporte") ? "active" : "")">
+                                        <i class="@(EsRuta("Compras", "Reporte") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                        <span>Reporte de Compras</span>
                                     </a>
                                 </li>
                             </ul>

@@ -563,7 +563,7 @@ async function generarPdfCompras() {
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7.5);
             doc.setTextColor(100, 116, 139);
-            doc.text('Reporte generado por el Sistema de Gestión Comercial', margen, pageHeight - 10);
+            doc.text('Reporte generado por el Sistema de Gestión Comercial.', margen, pageHeight - 10);
             doc.text(`Página ${i} de ${totalPaginas}`, pageWidth - margen, pageHeight - 10, { align: 'right' });
         }
 

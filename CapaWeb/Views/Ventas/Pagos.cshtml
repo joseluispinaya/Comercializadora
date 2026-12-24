@@ -1,0 +1,339 @@
+﻿@{
+    ViewData["Title"] = "Cobros y Pagos de Ventas";
+}
+
+@section Estilos {
+    <style>
+        .item-venta {
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+            .item-venta:hover {
+                transform: translateY(-1px);
+            }
+
+            .item-venta.activo {
+                border-color: var(--bs-primary) !important;
+                box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.18);
+            }
+    </style>
+}
+
+<!-- Encabezado compacto -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <div class="d-flex align-items-center gap-2">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success shadow-sm"
+             style="width: 38px; height: 38px;">
+            <i class="fas fa-cash-register"></i>
+        </div>
+        <div>
+            <h5 class="fw-bold mb-0">Cobros y Pagos de Ventas</h5>
+            <small class="text-body-secondary">
+                Busca la empresa, selecciona la venta pendiente, registra el cobro y genera su comprobante A4.
+            </small>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="Ventas" asp-action="Registrar"
+           class="btn btn-outline-warning btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2">
+            <i class="fas fa-plus"></i>
+            <span>Nueva Venta</span>
+        </a>
+        <a asp-controller="Ventas" asp-action="Index"
+           class="btn btn-outline-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2">
+            <i class="fas fa-list"></i>
+            <span>Lista de Ventas</span>
+        </a>
+    </div>
+</div>
+
+<!-- Tarjeta superior: Buscador de Empresa + Resumen de Ventas Activas -->
+<div class="card shadow-sm border-top border-4 border-primary rounded-4 mb-3" id="cardBuscadorEmpresa">
+    <div class="card-body p-3">
+        <div class="row g-3 align-items-center">
+            <div class="col-12 col-lg-5">
+                <label for="cboBuscarEmpresa" class="form-label fw-semibold small mb-1 text-body-secondary">
+                    <i class="fas fa-building text-primary me-1"></i>Buscar Empresa (Razón Social o NIT)
+                </label>
+                <select id="cboBuscarEmpresa" class="form-select" style="width: 100%;"></select>
+            </div>
+
+            <div class="col-12 col-lg-7">
+                <!-- Estado sin empresa -->
+                <div id="divResumenVacio" class="text-body-secondary small d-flex align-items-center gap-2 py-2">
+                    <i class="fas fa-info-circle text-primary"></i>
+                    <span>Seleccione una empresa para consultar sus ventas con saldo pendiente y registrar cobros.</span>
+                </div>
+
+                <!-- Resumen de la empresa seleccionada (solo ventas con saldo pendiente) -->
+                <div id="divResumenEmpresa" class="d-none">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="fw-bold text-truncate" id="lblResumenNombre">--</span>
+                        <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle font-monospace">
+                            NIT: <span id="lblResumenNit">--</span>
+                        </span>
+                        <span class="small text-body-secondary d-none d-sm-inline" id="lblResumenTelefono"></span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge rounded-pill text-bg-secondary px-3 py-1 fw-semibold">
+                            <i class="fas fa-file-invoice-dollar me-1"></i>Pendientes: <span id="lblResumenActivas">0</span>
+                        </span>
+                        <span class="badge rounded-pill text-bg-primary bg-opacity-75 px-3 py-1 fw-semibold">
+                            <i class="fas fa-coins me-1"></i>Total: <span id="lblResumenTotal">Bs 0.00</span>
+                        </span>
+                        <span class="badge rounded-pill text-bg-success bg-opacity-75 px-3 py-1 fw-semibold">
+                            <i class="fas fa-check-circle me-1"></i>Cobrado: <span id="lblResumenPagado">Bs 0.00</span>
+                        </span>
+                        <span class="badge rounded-pill text-bg-danger px-3 py-1 fw-semibold">
+                            <i class="fas fa-exclamation-circle me-1"></i>Por Cobrar: <span id="lblResumenSaldo">Bs 0.00</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cuerpo principal: Lista de Ventas (Izquierda) + Cobro e Historial (Derecha) -->
+<div class="row g-3">
+    <!-- COLUMNA IZQUIERDA: VENTAS DE LA EMPRESA -->
+    <div class="col-12 col-lg-5">
+        <div class="card shadow-sm border-top border-4 border-warning rounded-4 h-100" id="cardVentasEmpresa">
+            <div class="card-header bg-transparent border-bottom py-2 px-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-coins text-warning"></i>
+                        <h6 class="fw-bold mb-0 text-uppercase small">Ventas de la Empresa</h6>
+                    </div>
+
+                    <div class="form-check form-switch m-0 small">
+                        <input class="form-check-input" type="checkbox" role="switch" id="chkSoloPendientes" checked />
+                        <label class="form-check-label text-body-secondary" for="chkSoloPendientes">
+                            Solo con saldo
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-3">
+                <div id="listaVentasEmpresa" class="d-flex flex-column gap-2" style="max-height: 500px; overflow-y: auto;">
+                    <div class="text-center text-body-secondary py-5 small">
+                        <i class="fas fa-building fa-2x mb-2 opacity-50 d-block"></i>
+                        Busque una empresa en la parte superior para listar sus ventas.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: FORMULARIO DE COBRO + HISTORIAL DE PAGOS -->
+    <div class="col-12 col-lg-7">
+        <!-- Placeholder inicial -->
+        <div class="card shadow-sm border-top border-4 border-success rounded-4 h-100" id="cardPlaceholderPago">
+            <div class="card-body d-flex flex-column align-items-center justify-content-center text-center py-5 text-body-secondary">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success mb-3"
+                     style="width: 52px; height: 52px;">
+                    <i class="fas fa-hand-pointer fa-lg"></i>
+                </div>
+                <h6 class="fw-bold text-body mb-1">Seleccione una venta</h6>
+                <p class="small mb-0" style="max-width: 340px;">
+                    Haga clic sobre una venta de la empresa para registrar un cobro parcial o total, anular un pago o imprimir comprobantes.
+                </p>
+            </div>
+        </div>
+
+        <!-- Contenido activo al seleccionar una venta -->
+        <div id="panelDetallePago" class="d-none">
+            <!-- Tarjeta 1: Formulario Compacto de Cobro -->
+            <div class="card shadow-sm border-top border-4 border-success rounded-4 mb-3" id="cardFormPago">
+                <div class="card-body p-3">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-2 border-bottom">
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fs-5 fw-bold text-primary font-monospace" id="lblPagoCodigo">--</span>
+                                <span id="badgePagoEstado" class="badge rounded-pill text-bg-warning">Pendiente</span>
+                                <button type="button" id="btnImprimirVentaCompleta"
+                                        class="btn btn-outline-secondary btn-sm rounded-pill py-0 px-2"
+                                        title="Imprimir comprobante completo A4 de esta venta">
+                                    <i class="fas fa-file-pdf text-danger me-1"></i>Venta A4
+                                </button>
+                            </div>
+                            <small class="text-body-secondary">
+                                Fecha venta: <strong id="lblPagoFechaVenta">--</strong>
+                            </small>
+                        </div>
+
+                        <div class="text-end">
+                            <span class="small text-body-secondary d-block lh-1">Saldo Pendiente Actual</span>
+                            <span class="fs-4 fw-bold text-danger" id="lblSaldoActual">Bs 0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Mini resumen del lote vendido -->
+                    <div class="row g-2 mb-3 text-center">
+                        <div class="col-4">
+                            <div class="border rounded-3 py-1 px-2">
+                                <div class="text-body-secondary" style="font-size: 0.7rem;">Peso / Precio</div>
+                                <div class="fw-bold small text-warning" id="lblPagoPesoPrecio">0.000 g</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded-3 py-1 px-2">
+                                <div class="text-body-secondary" style="font-size: 0.7rem;">Total Venta</div>
+                                <div class="fw-bold small" id="lblPagoMontoTotal">Bs 0.00</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded-3 py-1 px-2">
+                                <div class="text-body-secondary" style="font-size: 0.7rem;">Total Cobrado</div>
+                                <div class="fw-bold small text-success" id="lblPagoTotalPagado">Bs 0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aviso si la venta ya está completamente pagada -->
+                    <div id="alertaVentaPagada" class="alert alert-success d-none align-items-center gap-2 py-2 px-3 small mb-0">
+                        <i class="fas fa-check-circle fa-lg"></i>
+                        <div>
+                            <strong>Esta venta se encuentra completamente pagada.</strong>
+                            Puede reimprimir cualquier comprobante desde el historial inferior o anular un pago si hubo error.
+                        </div>
+                    </div>
+
+                    <!-- Formulario de Cobro -->
+                    <form id="frmPagoVenta" autocomplete="off" novalidate>
+                        <div class="row g-2 mb-1">
+                            <div class="col-12 col-sm-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="txtMontoPagado" class="form-label fw-semibold small mb-0">
+                                        Monto (Bs) <span class="text-danger">*</span>
+                                    </label>
+                                    <button type="button" id="btnSaldarTodo"
+                                            class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="font-size: 0.76rem;">
+                                        <i class="fas fa-bolt me-1"></i>Saldar
+                                    </button>
+                                </div>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text fw-bold text-success">Bs</span>
+                                    <input type="text"
+                                           inputmode="decimal"
+                                           class="form-control fw-bold"
+                                           id="txtMontoPagado"
+                                           maxlength="14"
+                                           placeholder="0.00" />
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                <label for="txtNuevoSaldo" class="form-label fw-semibold small mb-1">
+                                    Saldo Restante
+                                </label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text fw-bold">Bs</span>
+                                    <input type="text"
+                                           class="form-control fw-bold"
+                                           id="txtNuevoSaldo"
+                                           value="0.00"
+                                           readonly />
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                <label class="form-label fw-semibold small mb-1 d-block">
+                                    Medio de Pago <span class="text-danger">*</span>
+                                </label>
+                                <div class="btn-group w-100" role="group" aria-label="Medio de pago">
+                                    <input type="radio" class="btn-check" name="rbTipoPagoVenta" id="rbPagoVentaEfectivo" value="Efectivo" checked />
+                                    <label class="btn btn-outline-success btn-sm" for="rbPagoVentaEfectivo">
+                                        <i class="fas fa-money-bill-wave me-1"></i>Efectivo
+                                    </label>
+
+                                    <input type="radio" class="btn-check" name="rbTipoPagoVenta" id="rbPagoVentaQr" value="QR" />
+                                    <label class="btn btn-outline-primary btn-sm" for="rbPagoVentaQr">
+                                        <i class="fas fa-qrcode me-1"></i>QR
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="small mb-2 text-body-secondary" id="lblPreviewSaldo">
+                            Ingrese el monto recibido de la empresa para calcular el saldo restante.
+                        </div>
+
+                        <!-- Observación + Botones en la misma fila -->
+                        <div class="row g-2 align-items-end pt-2 border-top">
+                            <div class="col-12 col-md-7">
+                                <label for="txtObservacionPago" class="form-label fw-semibold small mb-1">
+                                    Observación <span class="text-body-secondary fw-normal">(Opcional)</span>
+                                </label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="txtObservacionPago"
+                                       maxlength="250"
+                                       placeholder="Ej: Depósito bancario, ref. QR o liquidación final..." />
+                            </div>
+
+                            <div class="col-12 col-md-5">
+                                <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                                    <button type="button" id="btnLimpiarPago" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                        <i class="fas fa-eraser me-1"></i>Limpiar
+                                    </button>
+                                    <button type="submit" id="btnRegistrarPago" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
+                                        <i class="fas fa-check-circle me-1"></i>Registrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tarjeta 2: Historial de Pagos de la Venta Seleccionada -->
+            <div class="card shadow-sm border-top border-4 border-primary rounded-4" id="cardHistorialPagos">
+                <div class="card-header bg-transparent border-bottom py-2 px-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h6 class="fw-bold mb-0 text-uppercase small text-body-secondary">
+                            <i class="fas fa-history text-primary me-1"></i>Historial de Pagos Recibidos
+                        </h6>
+                        <span class="badge rounded-pill text-bg-secondary" id="lblCantidadPagos">0 pagos</span>
+                    </div>
+                </div>
+
+                <div class="card-body p-3">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.84rem;">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Medio</th>
+                                    <th>Monto</th>
+                                    <th>Usuario / Obs.</th>
+                                    <th class="text-center">Estado</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyHistorialPagos">
+                                <tr>
+                                    <td colspan="6" class="text-center text-body-secondary py-3">
+                                        No existen pagos registrados para esta venta.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="~/js/DocumentoVenta.js" asp-append-version="true"></script>
+    <script src="~/js/ReciboPagoVenta.js" asp-append-version="true"></script>
+    <script src="~/js/PagosVenta.js" asp-append-version="true"></script>
+}

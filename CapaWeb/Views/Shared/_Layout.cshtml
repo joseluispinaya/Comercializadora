@@ -116,7 +116,7 @@
             <div class="sidebar-nav py-3">
                 <ul class="nav flex-column px-2 gap-1">
 
-                    <!-- visible para todos -->
+                    <!-- PRINCIPAL -->
                     <li class="nav-item">
                         <a asp-controller="Home" asp-action="Index"
                            class="nav-link d-flex align-items-center gap-2 @(EsControlador("Home") ? "active" : "text-white-50")">
@@ -124,102 +124,56 @@
                             <span>Inicio</span>
                         </a>
                     </li>
-                    
-                    <!-- ocultar para Operador -->
-                    @if (esAdmin)
-                    {
-                        bool menuUsuariosAbierto = EsControlador("Usuarios");
 
-                        <li class="nav-item has-submenu">
-                            <a class="nav-link d-flex align-items-center gap-2 @(menuUsuariosAbierto ? "text-white" : "text-white-50 collapsed")"
-                               href="#uiUsuariosSubmenu" data-bs-toggle="collapse" role="button"
-                               aria-expanded="@(menuUsuariosAbierto ? "true" : "false")"
-                               aria-controls="uiUsuariosSubmenu">
-                                <i class="fas fa-users fa-fw @(menuUsuariosAbierto ? "text-primary" : "")"></i>
-                                <span class="@(menuUsuariosAbierto ? "fw-semibold" : "")">Usuarios &amp; Control</span>
-                                <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
-                            </a>
-                            <div class="collapse @(menuUsuariosAbierto ? "show" : "")" id="uiUsuariosSubmenu">
-                                <ul class="nav flex-column sidebar-submenu">
-                                    <li class="nav-item">
-                                        <a asp-controller="Usuarios" asp-action="Index"
-                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Usuarios", "Index") ? "active" : "")">
-                                            <i class="@(EsRuta("Usuarios", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
-                                            <span>Registro</span>
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a asp-controller="Usuarios" asp-action="ControlAcceso"
-                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Usuarios", "ControlAcceso") ? "active" : "")">
-                                            <i class="@(EsRuta("Usuarios", "ControlAcceso") ? "fas" : "far") fa-circle fa-xs me-1"></i>
-                                            <span>Control de Acceso</span>
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                            <i class="far fa-circle fa-xs me-1"></i>
-                                            <span>Reporte General</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                    }
-
-                    @if (esAdmin)
-                    {
-                        bool menuConfigAbierto = EsControlador("Configuracion");
-
-                        <li class="nav-item has-submenu">
-                            <a class="nav-link d-flex align-items-center gap-2 @(menuConfigAbierto ? "text-white" : "text-white-50 collapsed")"
-                               href="#formsSubmenu" data-bs-toggle="collapse" role="button"
-                               aria-expanded="@(menuConfigAbierto ? "true" : "false")"
-                               aria-controls="formsSubmenu">
-                                <i class="fas fa-cogs fa-fw @(menuConfigAbierto ? "text-primary" : "")"></i>
-                                <span class="@(menuConfigAbierto ? "fw-semibold" : "")">Configuración</span>
-                                <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
-                            </a>
-                            <div class="collapse @(menuConfigAbierto ? "show" : "")" id="formsSubmenu">
-                                <ul class="nav flex-column sidebar-submenu">
-                                    <li class="nav-item">
-                                        <a asp-controller="Configuracion" asp-action="Index"
-                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Configuracion", "Index") ? "active" : "")">
-                                            <i class="@(EsRuta("Configuracion", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
-                                            <span>Datos Comercial</span>
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a asp-controller="Configuracion" asp-action="PrecioOro"
-                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Configuracion", "PrecioOro") ? "active" : "")">
-                                            <i class="@(EsRuta("Configuracion", "PrecioOro") ? "fas" : "far") fa-circle fa-xs me-1"></i>
-                                            <span>Precio Oro</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                    }
-
-                    <li class="nav-item">
-                        <a asp-controller="Clientes" asp-action="Index"
-                           class="nav-link d-flex align-items-center gap-2 @(EsControlador("Clientes") ? "active" : "text-white-50")">
-                            <i class="fas fa-user fa-fw"></i>
-                            <span>Clientes</span>
-                        </a>
+                    <!-- SECCIÓN: OPERACIONES -->
+                    <li class="nav-item sidebar-section-title mt-2 mb-1 px-2">
+                        <small class="text-uppercase text-white-50 fw-semibold opacity-75" style="font-size: 0.68rem; letter-spacing: 0.06em;">
+                            Operaciones
+                        </small>
                     </li>
 
-                    <li class="nav-item">
-                        <a asp-controller="Empresas" asp-action="Index"
-                           class="nav-link d-flex align-items-center gap-2 @(EsControlador("Empresas") ? "active" : "text-white-50")">
-                            <i class="fas fa-building fa-fw"></i>
-                            <span>Empresas</span>
+                    @{
+                        bool menuComprasAbierto = EsControlador("Compras");
+                    }
+                    <li class="nav-item has-submenu">
+                        <a class="nav-link d-flex align-items-center gap-2 @(menuComprasAbierto ? "text-white" : "text-white-50 collapsed")"
+                           href="#compraOroSubmenu" data-bs-toggle="collapse" role="button"
+                           aria-expanded="@(menuComprasAbierto ? "true" : "false")"
+                           aria-controls="compraOroSubmenu">
+                            <i class="fas fa-gem fa-fw @(menuComprasAbierto ? "text-primary" : "")"></i>
+                            <span class="@(menuComprasAbierto ? "fw-semibold" : "")">Compras de Oro</span>
+                            <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
                         </a>
+                        <div class="collapse @(menuComprasAbierto ? "show" : "")" id="compraOroSubmenu">
+                            <ul class="nav flex-column sidebar-submenu">
+                                <li class="nav-item">
+                                    <a asp-controller="Compras" asp-action="Registrar"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Compras", "Registrar") ? "active" : "")">
+                                        <i class="@(EsRuta("Compras", "Registrar") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                        <span>Registrar Compra</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Compras" asp-action="Index"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Compras", "Index") ? "active" : "")">
+                                        <i class="@(EsRuta("Compras", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                        <span>Listado de Compras</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Compras" asp-action="Reporte"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Compras", "Reporte") ? "active" : "")">
+                                        <i class="@(EsRuta("Compras", "Reporte") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                        <span>Reporte de Compras</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </li>
 
                     @{
                         bool menuPrestamosAbierto = EsControlador("Prestamos");
                     }
-
                     <li class="nav-item has-submenu">
                         <a class="nav-link d-flex align-items-center gap-2 @(menuPrestamosAbierto ? "text-white" : "text-white-50 collapsed")"
                            href="#prestamosSubmenu" data-bs-toggle="collapse" role="button"
@@ -263,69 +217,146 @@
                         </div>
                     </li>
 
-                    @{
-                        bool menuComprasAbierto = EsControlador("Compras");
+                    @if (esAdmin)
+                    {
+                        bool menuVentasAbierto = EsControlador("Ventas");
+
+                        <li class="nav-item has-submenu">
+                            <a class="nav-link d-flex align-items-center gap-2 @(menuVentasAbierto ? "text-white" : "text-white-50 collapsed")"
+                               href="#ventaOroSubmenu" data-bs-toggle="collapse" role="button"
+                               aria-expanded="@(menuVentasAbierto ? "true" : "false")"
+                               aria-controls="ventaOroSubmenu">
+                                <i class="fas fa-coins fa-fw @(menuVentasAbierto ? "text-warning" : "")"></i>
+                                <span class="@(menuVentasAbierto ? "fw-semibold" : "")">Venta de Oro</span>
+                                <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
+                            </a>
+                            <div class="collapse @(menuVentasAbierto ? "show" : "")" id="ventaOroSubmenu">
+                                <ul class="nav flex-column sidebar-submenu">
+                                    <li class="nav-item">
+                                        <a asp-controller="Ventas" asp-action="Registrar"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Ventas", "Registrar") ? "active" : "")">
+                                            <i class="@(EsRuta("Ventas", "Registrar") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Registrar Venta</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a asp-controller="Ventas" asp-action="Pagos"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Ventas", "Pagos") ? "active" : "")">
+                                            <i class="@(EsRuta("Ventas", "Pagos") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Cobros / Pagos</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a asp-controller="Ventas" asp-action="Index"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Ventas", "Index") ? "active" : "")">
+                                            <i class="@(EsRuta("Ventas", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Lista de Ventas</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a asp-controller="Ventas" asp-action="Reporte"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Ventas", "Reporte") ? "active" : "")">
+                                            <i class="@(EsRuta("Ventas", "Reporte") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Reporte de Ventas</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
                     }
-                    <li class="nav-item has-submenu">
-                        <a class="nav-link d-flex align-items-center gap-2 @(menuComprasAbierto ? "text-white" : "text-white-50 collapsed")"
-                           href="#compraOroSubmenu" data-bs-toggle="collapse" role="button"
-                           aria-expanded="@(menuComprasAbierto ? "true" : "false")"
-                           aria-controls="compraOroSubmenu">
-                            <i class="fas fa-gem fa-fw @(menuComprasAbierto ? "text-primary" : "")"></i>
-                            <span class="@(menuComprasAbierto ? "fw-semibold" : "")">Compras de Oro</span>
-                            <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
-                        </a>
-                        <div class="collapse @(menuComprasAbierto ? "show" : "")" id="compraOroSubmenu">
-                            <ul class="nav flex-column sidebar-submenu">
-                                <li class="nav-item">
-                                    <a asp-controller="Compras" asp-action="Registrar"
-                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Compras", "Registrar") ? "active" : "")">
-                                        <i class="@(EsRuta("Compras", "Registrar") ? "fas" : "far") fa-circle fa-xs me-1"></i>
-                                        <span>Registrar Compra</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="Compras" asp-action="Index"
-                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Compras", "Index") ? "active" : "")">
-                                        <i class="@(EsRuta("Compras", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
-                                        <span>Listado de Compras</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="Compras" asp-action="Reporte"
-                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Compras", "Reporte") ? "active" : "")">
-                                        <i class="@(EsRuta("Compras", "Reporte") ? "fas" : "far") fa-circle fa-xs me-1"></i>
-                                        <span>Reporte de Compras</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+
+                    <!-- SECCIÓN: DIRECTORIOS -->
+                    <li class="nav-item sidebar-section-title mt-2 mb-1 px-2">
+                        <small class="text-uppercase text-white-50 fw-semibold opacity-75" style="font-size: 0.68rem; letter-spacing: 0.06em;">
+                            Directorios
+                        </small>
                     </li>
 
-                    <li class="nav-item has-submenu">
-                        <a class="nav-link text-white-50 d-flex align-items-center gap-2 collapsed" href="#ventaOroSubmenu"
-                           data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="ventaOroSubmenu">
-                            <i class="fas fa-gem fa-fw"></i>
-                            <span>Venta de Oro</span>
-                            <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
+                    <li class="nav-item">
+                        <a asp-controller="Clientes" asp-action="Index"
+                           class="nav-link d-flex align-items-center gap-2 @(EsControlador("Clientes") ? "active" : "text-white-50")">
+                            <i class="fas fa-user fa-fw"></i>
+                            <span>Clientes</span>
                         </a>
-                        <div class="collapse" id="ventaOroSubmenu">
-                            <ul class="nav flex-column sidebar-submenu">
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Registro</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Reporte</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
                     </li>
+
+                    <li class="nav-item">
+                        <a asp-controller="Empresas" asp-action="Index"
+                           class="nav-link d-flex align-items-center gap-2 @(EsControlador("Empresas") ? "active" : "text-white-50")">
+                            <i class="fas fa-building fa-fw"></i>
+                            <span>Empresas</span>
+                        </a>
+                    </li>
+
+                    <!-- SECCIÓN: ADMINISTRACIÓN -->
+                    @if (esAdmin)
+                    {
+                        <li class="nav-item sidebar-section-title mt-2 mb-1 px-2">
+                            <small class="text-uppercase text-white-50 fw-semibold opacity-75" style="font-size: 0.68rem; letter-spacing: 0.06em;">
+                                Administración
+                            </small>
+                        </li>
+
+                        bool menuUsuariosAbierto = EsControlador("Usuarios");
+                        <li class="nav-item has-submenu">
+                            <a class="nav-link d-flex align-items-center gap-2 @(menuUsuariosAbierto ? "text-white" : "text-white-50 collapsed")"
+                               href="#uiUsuariosSubmenu" data-bs-toggle="collapse" role="button"
+                               aria-expanded="@(menuUsuariosAbierto ? "true" : "false")"
+                               aria-controls="uiUsuariosSubmenu">
+                                <i class="fas fa-users fa-fw @(menuUsuariosAbierto ? "text-primary" : "")"></i>
+                                <span class="@(menuUsuariosAbierto ? "fw-semibold" : "")">Usuarios &amp; Control</span>
+                                <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
+                            </a>
+                            <div class="collapse @(menuUsuariosAbierto ? "show" : "")" id="uiUsuariosSubmenu">
+                                <ul class="nav flex-column sidebar-submenu">
+                                    <li class="nav-item">
+                                        <a asp-controller="Usuarios" asp-action="Index"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Usuarios", "Index") ? "active" : "")">
+                                            <i class="@(EsRuta("Usuarios", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Registro</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a asp-controller="Usuarios" asp-action="ControlAcceso"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Usuarios", "ControlAcceso") ? "active" : "")">
+                                            <i class="@(EsRuta("Usuarios", "ControlAcceso") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Control de Acceso</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        bool menuConfigAbierto = EsControlador("Configuracion");
+                        <li class="nav-item has-submenu">
+                            <a class="nav-link d-flex align-items-center gap-2 @(menuConfigAbierto ? "text-white" : "text-white-50 collapsed")"
+                               href="#formsSubmenu" data-bs-toggle="collapse" role="button"
+                               aria-expanded="@(menuConfigAbierto ? "true" : "false")"
+                               aria-controls="formsSubmenu">
+                                <i class="fas fa-cogs fa-fw @(menuConfigAbierto ? "text-primary" : "")"></i>
+                                <span class="@(menuConfigAbierto ? "fw-semibold" : "")">Configuración</span>
+                                <i class="fas fa-chevron-down ms-auto sidebar-arrow"></i>
+                            </a>
+                            <div class="collapse @(menuConfigAbierto ? "show" : "")" id="formsSubmenu">
+                                <ul class="nav flex-column sidebar-submenu">
+                                    <li class="nav-item">
+                                        <a asp-controller="Configuracion" asp-action="Index"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Configuracion", "Index") ? "active" : "")">
+                                            <i class="@(EsRuta("Configuracion", "Index") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Datos Comercial</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a asp-controller="Configuracion" asp-action="PrecioOro"
+                                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Configuracion", "PrecioOro") ? "active" : "")">
+                                            <i class="@(EsRuta("Configuracion", "PrecioOro") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                            <span>Precio Oro</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    }
 
                     
                 </ul>

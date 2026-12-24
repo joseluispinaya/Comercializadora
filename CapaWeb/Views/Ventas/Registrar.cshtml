@@ -3,16 +3,16 @@
 }
 
 <!-- Encabezado compacto -->
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <div class="d-flex align-items-center gap-3">
-        <div class="d-inline-flex align-items-center justify-content-center rounded-4 bg-warning-subtle text-warning shadow-sm"
-             style="width: 44px; height: 44px;">
-            <i class="fas fa-gem fa-lg"></i>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <div class="d-flex align-items-center gap-2">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-warning-subtle text-warning shadow-sm"
+             style="width: 38px; height: 38px;">
+            <i class="fas fa-coins"></i>
         </div>
         <div>
-            <h4 class="fw-bold mb-0">Registrar Venta de Oro</h4>
+            <h5 class="fw-bold mb-0">Registrar Venta de Oro</h5>
             <small class="text-body-secondary">
-                Registra ventas a empresas al contado, con pago parcial o a crédito y genera el comprobante A4.
+                Registra ventas a empresas al contado, con pago parcial o a crédito.
             </small>
         </div>
     </div>
@@ -32,12 +32,12 @@
 </div>
 
 <div class="row g-3">
-    <!-- COLUMNA IZQUIERDA: PRECIO VIGENTE + FICHA DE EMPRESA -->
+    <!-- COLUMNA IZQUIERDA: PRECIO VIGENTE + BUSCADOR Y FICHA DE EMPRESA -->
     <div class="col-12 col-lg-4 d-flex flex-column gap-3">
         <!-- Tarjeta 1: Precio Referencial del Oro -->
         <div class="card shadow-sm border-top border-4 border-warning rounded-4" id="cardPrecioVigente">
             <div class="card-body p-3">
-                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                     <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">Precio Referencial</h6>
                     <span class="badge rounded-pill text-bg-warning px-2 py-1" id="badgeEstadoPrecio">
                         <i class="fas fa-star me-1"></i>Vigente
@@ -45,7 +45,7 @@
                 </div>
 
                 <div class="d-flex align-items-baseline gap-1 mb-2">
-                    <span class="fs-3 fw-bold text-warning" id="lblPrecioVigente">Bs 0.00</span>
+                    <span class="fs-3 fw-bold text-warning lh-sm" id="lblPrecioVigente">Bs 0.00</span>
                     <span class="small text-body-secondary">/ gramo</span>
                 </div>
 
@@ -62,42 +62,52 @@
             </div>
         </div>
 
-        <!-- Tarjeta 2: Empresa Compradora Seleccionada -->
+        <!-- Tarjeta 2: Buscador Select2 + Datos de Empresa Compradora -->
         <div class="card shadow-sm border-top border-4 border-primary rounded-4 flex-grow-1" id="cardEmpresaSeleccionada">
             <div class="card-body p-3 d-flex flex-column">
-                <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom">
                     <h6 class="text-uppercase text-body-secondary fw-bold small mb-0">
-                        <i class="fas fa-building text-primary me-1"></i>Empresa Compradora
+                        <i class="fas fa-building text-primary me-1"></i>Empresa <span class="text-danger">*</span>
                     </h6>
-                    <button type="button"
-                            id="btnQuitarEmpresa"
-                            class="btn btn-outline-danger btn-sm rounded-pill px-2 py-0 d-none"
-                            title="Quitar empresa seleccionada">
-                        <i class="fas fa-times me-1"></i>Quitar
-                    </button>
+                    <div class="d-flex align-items-center gap-2">
+                        <a asp-controller="Empresas" asp-action="Index" target="_blank" class="small text-decoration-none text-nowrap">
+                            <i class="fas fa-plus-circle me-1"></i>Ir a Empresas
+                        </a>
+                        <button type="button"
+                                id="btnQuitarEmpresa"
+                                class="btn btn-outline-danger btn-sm rounded-pill px-2 py-0 d-none"
+                                title="Quitar empresa seleccionada">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Buscador Select2 dentro de la tarjeta izquierda -->
+                <div class="mb-2">
+                    <select id="cboBuscarEmpresa" class="form-select" style="width: 100%;"></select>
                 </div>
 
                 <!-- Estado vacío -->
                 <div id="divSinEmpresa" class="text-center my-auto py-3">
                     <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-2"
-                         style="width: 44px; height: 44px;">
+                         style="width: 40px; height: 40px;">
                         <i class="fas fa-building"></i>
                     </div>
                     <p class="small text-body-secondary mb-0">
-                        Busque y seleccione la empresa compradora para mostrar sus datos comerciales.
+                        Busque por razón social o NIT para cargar los datos de la empresa.
                     </p>
                 </div>
 
-                <!-- Datos de la empresa -->
-                <div id="divDatosEmpresa" class="d-none">
-                    <div class="d-flex align-items-center gap-3 mb-2">
+                <!-- Datos de la empresa seleccionada -->
+                <div id="divDatosEmpresa" class="d-none mt-1">
+                    <div class="d-flex align-items-center gap-2 mb-2">
                         <span id="lblEmpresaIniciales"
                               class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary fw-bold flex-shrink-0"
-                              style="width: 40px; height: 40px; font-size: 0.9rem;">
+                              style="width: 38px; height: 38px; font-size: 0.85rem;">
                             EM
                         </span>
                         <div class="min-w-0">
-                            <div class="fw-bold text-truncate" id="lblEmpresaNombre">--</div>
+                            <div class="fw-bold text-truncate small" id="lblEmpresaNombre">--</div>
                             <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">
                                 <i class="fas fa-id-badge me-1"></i>NIT: <span id="lblEmpresaNit" class="font-monospace">--</span>
                             </span>
@@ -107,7 +117,7 @@
                     <div class="d-flex flex-column gap-1 small text-body-secondary border-top pt-2">
                         <div class="d-flex justify-content-between gap-2">
                             <span><i class="fas fa-user-tie text-primary me-1"></i>Contacto:</span>
-                            <strong class="text-body text-end text-truncate" id="lblEmpresaContacto" style="max-width: 170px;">--</strong>
+                            <strong class="text-body text-end text-truncate" id="lblEmpresaContacto" style="max-width: 165px;">--</strong>
                         </div>
                         <div class="d-flex justify-content-between gap-2">
                             <span><i class="fas fa-phone-alt text-primary me-1"></i>Teléfono:</span>
@@ -131,26 +141,13 @@
                                 Precio Modificado
                             </span>
                         </h6>
-                        <small class="text-body-secondary">Complete empresa, peso en gramos, precio por gramo y modalidad de pago.</small>
+                        <small class="text-body-secondary">Complete peso en gramos, precio por gramo y modalidad de cobro.</small>
                     </div>
                     <i class="fas fa-balance-scale text-success fa-lg"></i>
                 </div>
 
                 <form id="frmVenta" autocomplete="off" novalidate class="d-flex flex-column flex-grow-1">
-                    <!-- 1. Empresa Compradora (Select2) -->
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="cboBuscarEmpresa" class="form-label fw-semibold small mb-0">
-                                Empresa Compradora <span class="text-danger">*</span>
-                            </label>
-                            <a asp-controller="Empresas" asp-action="Index" target="_blank" class="small text-decoration-none">
-                                <i class="fas fa-plus-circle me-1"></i>Ir a Empresas
-                            </a>
-                        </div>
-                        <select id="cboBuscarEmpresa" class="form-select" style="width: 100%;"></select>
-                    </div>
-
-                    <!-- 2. Cantidad en Gramos + Precio por Gramo -->
+                    <!-- 1. Cantidad en Gramos + Precio por Gramo -->
                     <div class="row g-2 mb-3">
                         <div class="col-12 col-md-5">
                             <label for="txtCantidadGramos" class="form-label fw-semibold small mb-1">
@@ -193,12 +190,12 @@
                                 </button>
                             </div>
                             <div class="form-text small mt-1" id="previewPrecioGramo">
-                                Precio referencial vigente. Use "Precio Especial" para negociar otro precio.
+                                Precio oficial vigente. Use "Precio Especial" para negociar otro precio.
                             </div>
                         </div>
                     </div>
 
-                    <!-- 3. Total Venta + Modalidad de Pago -->
+                    <!-- 2. Total Venta + Modalidad de Pago -->
                     <div class="row g-2 align-items-stretch mb-3">
                         <div class="col-12 col-md-5">
                             <div class="border border-success-subtle bg-success-subtle rounded-3 p-2 px-3 h-100 d-flex flex-column justify-content-center">
@@ -235,7 +232,7 @@
                         </div>
                     </div>
 
-                    <!-- 4. Pago Inicial + Saldo Pendiente + Medio de Pago -->
+                    <!-- 3. Pago Recibido + Saldo Pendiente + Medio de Pago -->
                     <div class="row g-2 mb-1">
                         <div class="col-12 col-sm-4">
                             <label for="txtPagoInicial" class="form-label fw-semibold small mb-1">
@@ -289,26 +286,29 @@
                         <i class="fas fa-info-circle me-1"></i>Pago al contado: la venta quedará cancelada en su totalidad.
                     </div>
 
-                    <!-- 5. Observación (una sola línea para mantener el diseño compacto) -->
-                    <div class="mb-3">
-                        <label for="txtObservacion" class="form-label fw-semibold small mb-1">
-                            Observación <span class="text-body-secondary fw-normal">(Opcional)</span>
-                        </label>
-                        <input type="text"
-                               class="form-control form-control-sm"
-                               id="txtObservacion"
-                               maxlength="300"
-                               placeholder="Ej: Lote refinado, acuerdo de plazo para saldo o referencia de transferencia QR..." />
-                    </div>
+                    <!-- 4. Observación + Botones en la misma fila -->
+                    <div class="row g-2 align-items-end mt-auto border-top">
+                        <div class="col-12 col-md-7">
+                            <label for="txtObservacion" class="form-label fw-semibold small mb-1">
+                                Observación <span class="text-body-secondary fw-normal">(Opcional)</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   id="txtObservacion"
+                                   maxlength="300"
+                                   placeholder="Ej: Acuerdo de plazo para saldo o referencia de transferencia QR..." />
+                        </div>
 
-                    <!-- Botones -->
-                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-auto pt-3 border-top">
-                        <button type="button" id="btnLimpiarVenta" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
-                            <i class="fas fa-eraser me-1"></i>Limpiar
-                        </button>
-                        <button type="submit" id="btnRegistrarVenta" class="btn btn-success btn-sm rounded-pill px-4 shadow-sm">
-                            <i class="fas fa-check-circle me-1"></i>Registrar Venta y Comprobante
-                        </button>
+                        <div class="col-12 col-md-5">
+                            <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                                <button type="button" id="btnLimpiarVenta" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                    <i class="fas fa-eraser me-1"></i>Limpiar
+                                </button>
+                                <button type="submit" id="btnRegistrarVenta" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
+                                    <i class="fas fa-check-circle me-1"></i>Registrar
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>

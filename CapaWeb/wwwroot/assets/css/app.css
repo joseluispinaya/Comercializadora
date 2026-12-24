@@ -176,10 +176,11 @@ body {
         padding-right: 0.5rem !important;
     }
 
-    /* Ocultar textos en el sidenav contraído */
+    /* Ocultar textos y títulos de sección en el sidenav contraído */
     body.sidenav-toggled #sidebar .sidebar-brand span,
     body.sidenav-toggled #sidebar .nav-link span,
-    body.sidenav-toggled #sidebar .sidebar-arrow {
+    body.sidenav-toggled #sidebar .sidebar-arrow,
+    body.sidenav-toggled #sidebar .sidebar-section-title {
         display: none !important;
     }
 

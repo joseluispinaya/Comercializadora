@@ -188,10 +188,13 @@ async function cargarHistorialCliente(idCliente, mantenerSeleccion = false) {
         $('#lblResumenCelular').html(
             r.Celular ? `<i class="fas fa-mobile-alt me-1"></i>${escaparHtml(r.Celular)}` : ''
         );
-        $('#lblResumenActivos').text(r.PrestamosActivos || 0);
-        $('#lblResumenTotal').text(`Bs ${formatearBs(r.TotalGeneral || 0)}`);
-        $('#lblResumenAbonado').text(`Bs ${formatearBs(r.TotalAbonado || 0)}`);
-        $('#lblResumenSaldo').text(`Bs ${formatearBs(r.SaldoPendienteTotal || 0)}`);
+
+        actualizarResumenActivoCliente();
+
+        // $('#lblResumenActivos').text(r.PrestamosActivos || 0);
+        // $('#lblResumenTotal').text(`Bs ${formatearBs(r.TotalGeneral || 0)}`);
+        // $('#lblResumenAbonado').text(`Bs ${formatearBs(r.TotalAbonado || 0)}`);
+        // $('#lblResumenSaldo').text(`Bs ${formatearBs(r.SaldoPendienteTotal || 0)}`);
 
         $('#divResumenVacio').addClass('d-none');
         $('#divResumenCliente').removeClass('d-none');
@@ -218,6 +221,25 @@ async function cargarHistorialCliente(idCliente, mantenerSeleccion = false) {
     } finally {
         $cardLista.LoadingOverlay('hide');
     }
+}
+
+function actualizarResumenActivoCliente() {
+    const activos = prestamosCliente.filter(p => Number(p.SaldoPendiente) > 0);
+
+    let totalActivo = 0;
+    let abonadoActivo = 0;
+    let saldoActivo = 0;
+
+    activos.forEach(p => {
+        totalActivo += Number(p.MontoTotal) || 0;
+        abonadoActivo += Number(p.TotalAbonado) || 0;
+        saldoActivo += Number(p.SaldoPendiente) || 0;
+    });
+
+    $('#lblResumenActivos').text(activos.length);
+    $('#lblResumenTotal').text(`Bs ${formatearBs(totalActivo)}`);
+    $('#lblResumenAbonado').text(`Bs ${formatearBs(abonadoActivo)}`);
+    $('#lblResumenSaldo').text(`Bs ${formatearBs(saldoActivo)}`);
 }
 
 function renderizarListaPrestamosCliente() {

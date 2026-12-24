@@ -73,14 +73,14 @@ $(function () {
     });
 });
 
-function formatearGramosListado(valor) {
-    const num = Number(valor);
-    if (isNaN(num)) return '0.000';
-    return num.toLocaleString('en-US', {
-        minimumFractionDigits: 3,
-        maximumFractionDigits: 3
-    });
-}
+// function formatearGramosListado(valor) {
+//     const num = Number(valor);
+//     if (isNaN(num)) return '0.000';
+//     return num.toLocaleString('en-US', {
+//         minimumFractionDigits: 3,
+//         maximumFractionDigits: 3
+//     });
+// }
 
 function cambiarPanelFiltro(opcion) {
     $('.filtro-opcion').addClass('d-none');
@@ -192,7 +192,7 @@ function inicializarTablaCompras() {
             {
                 data: null,
                 render: function (data, type, row) {
-                    const gramosTxt = formatearGramosListado(row.CantidadGramos);
+                    const gramosTxt = formatearGramos(row.CantidadGramos);
                     const precioTxt = formatearBs(row.PrecioGramo);
 
                     if (type !== 'display') {
@@ -273,7 +273,7 @@ function actualizarTotalesResumen(lista) {
     });
 
     $('#lblTotalRegistros').text(registros.length);
-    $('#lblTotalGramos').text(`${formatearGramosListado(totalGramos)} g`);
+    $('#lblTotalGramos').text(`${formatearGramos(totalGramos)} g`);
     $('#lblTotalBs').text(`Bs ${formatearBs(totalBs)}`);
 }
 
@@ -419,7 +419,7 @@ async function verDetalleCompra(idCompra) {
         $('#detClienteCelular').text((c.ClienteCelular || '').trim() || 'No registrado');
         $('#detClienteDireccion').text((c.ClienteDireccion || '').trim() || 'No registrada');
 
-        $('#detCantidadGramos').text(`${formatearGramosListado(c.CantidadGramos)} g`);
+        $('#detCantidadGramos').text(`${formatearGramos(c.CantidadGramos)} g`);
         $('#detPrecioGramo').text(`Bs ${formatearBs(c.PrecioGramo)} / g`);
         $('#detUsuario').text(c.Usuario || '--');
         $('#detTotalBs').text(`Bs ${formatearBs(c.TotalBs)}`);
@@ -440,7 +440,7 @@ async function anularCompra(compra) {
         html: `
             <div class="small text-start border rounded-3 p-2 mb-2">
                 <div><strong>Cliente:</strong> ${escaparHtml(compra.ClienteNombre)}</div>
-                <div><strong>Peso:</strong> ${formatearGramosListado(compra.CantidadGramos)} g &nbsp;|&nbsp; <strong>Total:</strong> Bs ${formatearBs(compra.TotalBs)}</div>
+                <div><strong>Peso:</strong> ${formatearGramos(compra.CantidadGramos)} g &nbsp;|&nbsp; <strong>Total:</strong> Bs ${formatearBs(compra.TotalBs)}</div>
             </div>
             <p class="small mb-0">Ingrese el motivo obligatorio de la anulación:</p>`,
         input: 'textarea',

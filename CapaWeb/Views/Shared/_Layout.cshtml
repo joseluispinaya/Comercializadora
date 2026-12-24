@@ -253,9 +253,10 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link d-flex align-items-center gap-2">
-                                        <i class="far fa-circle fa-xs me-1"></i>
-                                        <span>Reporte</span>
+                                    <a asp-controller="Prestamos" asp-action="Reporte"
+                                       class="nav-link d-flex align-items-center gap-2 @(EsRuta("Prestamos", "Reporte") ? "active" : "")">
+                                        <i class="@(EsRuta("Prestamos", "Reporte") ? "fas" : "far") fa-circle fa-xs me-1"></i>
+                                        <span>Reporte de Préstamos</span>
                                     </a>
                                 </li>
                             </ul>

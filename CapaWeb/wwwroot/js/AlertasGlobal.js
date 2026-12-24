@@ -108,36 +108,36 @@ function alertaRedireccion(titulo, mensaje, urlDestino, icono = 'success', tiemp
     });
 }
 
-function alertaRedireccionMaster(titulo, mensaje, urlDestino, icono = 'success', tiempoMs = 2500) {
-    let timerInterval;
+// function alertaRedireccionMaster(titulo, mensaje, urlDestino, icono = 'success', tiempoMs = 2500) {
+//     let timerInterval;
 
-    Swal.fire({
-        title: titulo,
-        html: `${mensaje}<br><small class="text-body-secondary">Redirigiendo en <b></b> segundos...</small>`,
-        icon: icono,
-        timer: tiempoMs,
-        timerProgressBar: true,
-        showConfirmButton: false,
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        didOpen: () => {
-            const b = Swal.getPopup().querySelector("b");
-            const actualizarContador = () => {
-                const restante = Swal.getTimerLeft();
-                if (b && restante !== undefined) {
-                    b.textContent = Math.ceil(restante / 1000);
-                }
-            };
-            actualizarContador();
-            timerInterval = setInterval(actualizarContador, 100);
-        },
-        willClose: () => {
-            clearInterval(timerInterval);
-        }
-    }).then(() => {
-        window.location.replace(urlDestino);
-    });
-}
+//     Swal.fire({
+//         title: titulo,
+//         html: `${mensaje}<br><small class="text-body-secondary">Redirigiendo en <b></b> segundos...</small>`,
+//         icon: icono,
+//         timer: tiempoMs,
+//         timerProgressBar: true,
+//         showConfirmButton: false,
+//         allowOutsideClick: false,
+//         allowEscapeKey: false,
+//         didOpen: () => {
+//             const b = Swal.getPopup().querySelector("b");
+//             const actualizarContador = () => {
+//                 const restante = Swal.getTimerLeft();
+//                 if (b && restante !== undefined) {
+//                     b.textContent = Math.ceil(restante / 1000);
+//                 }
+//             };
+//             actualizarContador();
+//             timerInterval = setInterval(actualizarContador, 100);
+//         },
+//         willClose: () => {
+//             clearInterval(timerInterval);
+//         }
+//     }).then(() => {
+//         window.location.replace(urlDestino);
+//     });
+// }
 
 // 4. Alerta con Contenido HTML Personalizado
 function alertaHtmlPersonalizada(titulo, smshtml, icono) {
@@ -182,12 +182,22 @@ function formatearBs(valor) {
     });
 }
 
+// no se esta usando
 function formatearPruebaBs(valor) {
     const num = Number(valor);
     if (isNaN(num)) return '0,00';
     return num.toLocaleString('es-BO', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
+    });
+}
+
+function formatearGramos(valor) {
+    const num = Number(valor);
+    if (isNaN(num)) return '0.000';
+    return num.toLocaleString('en-US', {
+        minimumFractionDigits: 3,
+        maximumFractionDigits: 3
     });
 }
 

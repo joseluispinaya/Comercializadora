@@ -39,14 +39,14 @@ $(function () {
     });
 });
 
-function formatearGramos(valor) {
-    const num = Number(valor);
-    if (isNaN(num)) return '0.000';
-    return num.toLocaleString('en-US', {
-        minimumFractionDigits: 3,
-        maximumFractionDigits: 3
-    });
-}
+// function formatearGramos(valor) {
+//     const num = Number(valor);
+//     if (isNaN(num)) return '0.000';
+//     return num.toLocaleString('en-US', {
+//         minimumFractionDigits: 3,
+//         maximumFractionDigits: 3
+//     });
+// }
 
 function obtenerFechaHoraActualStr() {
     const d = new Date();

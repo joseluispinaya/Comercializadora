@@ -80,4 +80,68 @@ public class UsuarioService(IUsuarioRepository usuarioRepository, IPasswordHelpe
 
         return await usuarioRepository.ListarControlAccesoAsync(fInicio, fFin, request.IdUsuario);
     }
+
+    public async Task<Respuesta<int>> CambiarPasswordUsuarioAsync(DtoCambiarPasswordUsuario usuario)
+    {
+        if (usuario is null)
+            return Respuesta<int>.Fail("No se recibieron los datos del usuario.", "warning", 0);
+
+        if (usuario.IdUsuario <= 0)
+            return Respuesta<int>.Fail("El ID del usuario no es válido.", "warning", 0);
+
+        if (string.IsNullOrWhiteSpace(usuario.PasswordHash))
+            return Respuesta<int>.Fail("La nueva contraseña es obligatoria.", "warning", 0);
+
+        usuario.PasswordHash = passwordHelper.Hash(usuario.PasswordHash);
+
+        return await usuarioRepository.CambiarPasswordUsuarioAsync(usuario);
+    }
+
+    public async Task<Respuesta<DtoUsuarioLogin>> ObtenerUsuarioAsync(string correo)
+    {
+        if (string.IsNullOrWhiteSpace(correo))
+        {
+            return Respuesta<DtoUsuarioLogin>.Fail("Debe enviar un correo.");
+        }
+
+        var rpt = await usuarioRepository.LoginUsuarioAsync(correo.Trim());
+
+        if (!rpt.Estado || rpt.Data is null)
+        {
+            return Respuesta<DtoUsuarioLogin>.Fail("El usuario no existe o el correo es incorrecto.");
+        }
+
+        var usuario = rpt.Data;
+        usuario.PasswordHash = string.Empty;
+
+        return Respuesta<DtoUsuarioLogin>.Ok(usuario, "Usuario encontrado.");
+    }
+
+    public async Task<Respuesta<int>> CambiarPasswordUsuarioNewAsync(DtoCambiarPasswordUsuario usuario, string correo, string passwordActual)
+    {
+        if (usuario is null)
+            return Respuesta<int>.Fail("No se recibieron los datos del usuario.", "warning", 0);
+
+        if (usuario.IdUsuario <= 0)
+            return Respuesta<int>.Fail("El ID del usuario no es válido.", "warning", 0);
+
+        if (string.IsNullOrWhiteSpace(usuario.PasswordHash))
+            return Respuesta<int>.Fail("La nueva contraseña es obligatoria.", "warning", 0);
+
+        if (string.IsNullOrWhiteSpace(correo))
+            return Respuesta<int>.Fail("El correo es obligatorio.", "warning", 0);
+
+        var rpt = await usuarioRepository.LoginUsuarioAsync(correo.Trim());
+
+        if (!rpt.Estado || rpt.Data is null)
+            return Respuesta<int>.Fail("El usuario no existe o el correo es incorrecto.", "warning", 0);
+
+        if (!passwordHelper.Verify(passwordActual, rpt.Data.PasswordHash))
+            return Respuesta<int>.Fail("La contraseña actual es incorrecta.", "warning", 0);
+
+        usuario.PasswordHash = passwordHelper.Hash(usuario.PasswordHash);
+
+        return await usuarioRepository.CambiarPasswordUsuarioAsync(usuario);
+    }
+
 }

@@ -1,5 +1,6 @@
 ﻿
 $(function () {
+    cargarUsuario();
     // Mostrar / Ocultar contraseña (reutilizable para los 3 inputs)
     $('.btn-toggle-password').on('click', function () {
         const selector = $(this).data('target');
@@ -71,6 +72,50 @@ $(function () {
         });
     });
 });
+
+async function cargarUsuario() {
+    const $card = $('#cardDatosPerfil');
+    $card.LoadingOverlay('show');
+
+    try {
+        const response = await fetch('/Home/ObtenerUsuario', {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.status === 401) {
+            manejarSesionExpirada();
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const res = await response.json();
+
+        if (!res || !res.Estado || !res.Data) {
+            Toast.fire({
+                icon: res.Valor || 'info',
+                title: res.Mensaje || 'Proceso finalizado.'
+            });
+            return;
+        }
+
+        const p = res.Data;
+        $('#txtNombres').val(p.Nombres);
+        $('#txtApellidos').val(p.Apellidos);
+        $('#txtNroCi').val(p.NroCi);
+        $('#txtNombreRol').val(p.NombreRol);
+        $('#txtCorreo').val(p.Correo);
+
+    } catch (err) {
+        console.error('Error al cargar precio vigente:', err);
+        Toast.fire({ icon: 'error', title: 'Error al consultar el precio vigente del oro.' });
+    } finally {
+        $card.LoadingOverlay('hide');
+    }
+}
 
 function actualizarFeedbackPassword() {
     const actual = $('#txtPasswordActual').val();

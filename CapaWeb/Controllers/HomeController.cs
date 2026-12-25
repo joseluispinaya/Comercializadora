@@ -1,3 +1,4 @@
+using CapaApplication.DTOs;
 using CapaApplication.Services;
 using CapaWeb.Extensions;
 using CapaWeb.Models;
@@ -34,6 +35,22 @@ public class HomeController(DashboardService dashboardService, UsuarioService us
     {
         var correo = User.GetCorreo();
         var rpt = await usuarioService.ObtenerUsuarioAsync(correo);
+        return Ok(rpt);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CambiarClave([FromBody] CambiarPasswordModel objeto)
+    {
+        int idUsuario = User.GetIdUsuario();
+        var correo = User.GetCorreo();
+
+        DtoCambiarPasswordUsuario dtoUser = new()
+        {
+            IdUsuario = idUsuario,
+            PasswordHash = objeto.PasswordHash,
+        };
+
+        var rpt = await usuarioService.CambiarPasswordUsuarioNewAsync(dtoUser, correo, objeto.PasswordActual);
         return Ok(rpt);
     }
 

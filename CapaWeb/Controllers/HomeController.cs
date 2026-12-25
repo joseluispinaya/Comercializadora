@@ -1,3 +1,4 @@
+using CapaApplication.Services;
 using CapaWeb.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,11 +8,21 @@ namespace CapaWeb.Controllers;
 
 [Authorize]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-public class HomeController : Controller
+public class HomeController(DashboardService dashboardService) : Controller
 {
-    public IActionResult Index()
+    [HttpGet]
+    public IActionResult Index() => View();
+
+    [HttpGet]
+    [Authorize(Policy = "SoloAdmin")]
+    public IActionResult Dashboard() => View();
+
+    [HttpGet]
+    [Authorize(Policy = "SoloAdmin")]
+    public async Task<IActionResult> ObtenerResumenDashboard()
     {
-        return View();
+        var rpt = await dashboardService.ObtenerResumenAsync();
+        return Ok(rpt);
     }
 
     public IActionResult Privacy()

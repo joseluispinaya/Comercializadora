@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<ICompraOroRepository, CompraOroRepository>();
         services.AddScoped<IPrestamoRepository, PrestamoRepository>();
         services.AddScoped<IVentaOroRepository, VentaOroRepository>();
+        services.AddScoped<IDashboardRepository, DashboardRepository>();
 
         // Aquí registraremos los Repositorios a medida que los creemos:
         // services.AddScoped<IUsuarioRepository, UsuarioRepository>();

@@ -119,11 +119,22 @@
                     <!-- PRINCIPAL -->
                     <li class="nav-item">
                         <a asp-controller="Home" asp-action="Index"
-                           class="nav-link d-flex align-items-center gap-2 @(EsControlador("Home") ? "active" : "text-white-50")">
-                            <i class="fas fa-tachometer-alt fa-fw"></i>
+                           class="nav-link d-flex align-items-center gap-2 @(EsRuta("Home", "Index") ? "active" : "text-white-50")">
+                            <i class="fas fa-home fa-fw"></i>
                             <span>Inicio</span>
                         </a>
                     </li>
+
+                    @if (esAdmin)
+                    {
+                        <li class="nav-item">
+                            <a asp-controller="Home" asp-action="Dashboard"
+                               class="nav-link d-flex align-items-center gap-2 @(EsRuta("Home", "Dashboard") ? "active" : "text-white-50")">
+                                <i class="fas fa-chart-pie fa-fw"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                    }
 
                     <!-- SECCIÓN: OPERACIONES -->
                     <li class="nav-item sidebar-section-title mt-2 mb-1 px-2">

@@ -38,6 +38,7 @@ public class DtoUsuarioListado
     public string Correo { get; set; } = string.Empty;
     public bool Activo { get; set; }
     public string FechaCreacionLocal { get; set; } = string.Empty;
+    public string NombreCompleto => $"{Nombres} {Apellidos}".Trim();
 }
 
 public class DtoGuardarUsuario
@@ -67,4 +68,16 @@ public class DtoControlAcceso
     public string FechaHoraLocal { get; set; } = string.Empty;
     public string DireccionIP { get; set; } = string.Empty;
     public bool Exitoso { get; set; }
+}
+
+public class DtoCambiarMiPassword
+{
+    public string PasswordActual { get; set; } = string.Empty;
+    public string PasswordNueva { get; set; } = string.Empty;
+}
+
+public class DtoActualizarMiPerfil
+{
+    public string Nombres { get; set; } = string.Empty;
+    public string Apellidos { get; set; } = string.Empty;
 }

@@ -108,36 +108,40 @@ function alertaRedireccion(titulo, mensaje, urlDestino, icono = 'success', tiemp
     });
 }
 
-// function alertaRedireccionMaster(titulo, mensaje, urlDestino, icono = 'success', tiempoMs = 2500) {
-//     let timerInterval;
+function alertaTimerNew(titulo, mensajeHtml, urlDestino = null, tiempoMs = 1800) {
+    let timerInterval;
 
-//     Swal.fire({
-//         title: titulo,
-//         html: `${mensaje}<br><small class="text-body-secondary">Redirigiendo en <b></b> segundos...</small>`,
-//         icon: icono,
-//         timer: tiempoMs,
-//         timerProgressBar: true,
-//         showConfirmButton: false,
-//         allowOutsideClick: false,
-//         allowEscapeKey: false,
-//         didOpen: () => {
-//             const b = Swal.getPopup().querySelector("b");
-//             const actualizarContador = () => {
-//                 const restante = Swal.getTimerLeft();
-//                 if (b && restante !== undefined) {
-//                     b.textContent = Math.ceil(restante / 1000);
-//                 }
-//             };
-//             actualizarContador();
-//             timerInterval = setInterval(actualizarContador, 100);
-//         },
-//         willClose: () => {
-//             clearInterval(timerInterval);
-//         }
-//     }).then(() => {
-//         window.location.replace(urlDestino);
-//     });
-// }
+    Swal.fire({
+        title: titulo,
+        html: mensajeHtml,
+        timer: tiempoMs,
+        timerProgressBar: true,
+        showConfirmButton: false,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+            const b = Swal.getPopup().querySelector("b");
+            const actualizarContador = () => {
+                const restante = Swal.getTimerLeft();
+                if (b && restante !== undefined) {
+                    b.textContent = Math.ceil(restante / 1000);
+                }
+            };
+            actualizarContador();
+            timerInterval = setInterval(actualizarContador, 100);
+        },
+        willClose: () => {
+            clearInterval(timerInterval);
+        }
+    }).then(() => {
+        if (urlDestino) {
+            window.location.replace(urlDestino);
+        } else {
+            window.location.reload();
+        }
+    });
+}
 
 // 4. Alerta con Contenido HTML Personalizado
 function alertaHtmlPersonalizada(titulo, smshtml, icono) {

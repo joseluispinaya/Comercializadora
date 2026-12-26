@@ -138,12 +138,17 @@ function inicializarTablaUsuarios() {
                 data: null,
                 orderable: false,
                 searchable: false,
-                className: 'text-center text-nowrap',
+                className: 'text-center',
                 render: function () {
                     return `
-                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 btn-editar" title="Editar usuario">
-                            <i class="fas fa-pen me-1"></i>Editar
-                        </button>`;
+                        <div class="d-inline-flex align-items-center justify-content-center gap-1">
+                            <button type="button" class="btn btn-outline-primary btn-circle btn-circle-sm btn-editar" title="Editar usuario">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-circle btn-circle-sm btn-restablecer" title="Restablecer contraseña">
+                                <i class="fas fa-shield-alt"></i>
+                            </button>
+                        </div>`;
                 }
             }
         ],
@@ -229,6 +234,97 @@ $('#tbData tbody').on('click', '.btn-editar', function () {
 
     $('#modalUsuario').modal('show');
 });
+
+$('#tbData tbody').on('click', '.btn-restablecer', function () {
+    let fila = $(this).closest('tr');
+    if (fila.hasClass('child')) {
+        fila = fila.prev();
+    }
+    const data = tablaData.row(fila).data();
+    if (data) {
+        restablecerClaveDefault(data);
+    }
+});
+
+async function restablecerClaveDefault(data) {
+    if (!data.Activo) {
+        await Swal.fire({
+            title: 'No se puede Restablecer',
+            html: `El usuario <strong>${escaparHtml(data.NombreCompleto)}</strong> no puede restablecer su contraseña porque no está activo.`,
+            icon: 'warning',
+            confirmButtonText: 'Entendido'
+        });
+        return;
+    }
+
+    const correo = escaparHtml(data.Correo || '-');
+    const nombreCompleto = escaparHtml(data.NombreCompleto || '-');
+    const nroCi = escaparHtml(data.NroCi || '-');
+    const confirmacion = await Swal.fire({
+        title: '¿Confirmar restablecimiento de contraseña?',
+        html: `
+            <div class="text-start p-2">
+                <p class="mb-2">La contraseña por defecto sera <b>${nroCi}</b> del usuario:</p>
+                <ul class="list-unstyled mb-0">
+                    <li><i class="fas fa-user text-success me-2"></i>Usuario: ${nombreCompleto}</li>
+                    <li><i class="fas fa-id-card text-success me-2"></i>Nro. CI: ${nroCi}</li>
+                    <li><i class="fas fa-envelope text-success me-2"></i>Correo: ${correo}</li>
+                </ul>
+            </div>`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Sí, restablecer contraseña',
+        cancelButtonText: 'Cancelar'
+    });
+
+    if (!confirmacion.isConfirmed) return;
+
+    const $card = $('#cardListaUser');
+    $card.LoadingOverlay('show');
+
+    try {
+        const response = await fetch(`/Usuarios/RestablecerClave?correo=${encodeURIComponent(data.Correo)}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.status === 401) {
+            manejarSesionExpirada();
+            return;
+        }
+
+        if (response.status === 403) {
+            Toast.fire({ icon: 'warning', title: 'No tiene permisos para restablecer la contraseña.' });
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const resp = await response.json();
+
+        if (!resp || !resp.Estado) {
+            Toast.fire({
+                icon: resp?.Valor || 'warning',
+                title: resp?.Mensaje || 'No fue posible restablecer la contraseña.'
+            });
+            return;
+        }
+
+        Toast.fire({
+            icon: 'success',
+            title: resp.Mensaje || 'Contraseña restablecida correctamente.'
+        });
+    } catch (err) {
+        console.error('Error al restablecer contraseña:', err);
+        Toast.fire({ icon: 'error', title: 'Ocurrió un error de comunicación con el servidor.' });
+    } finally {
+        $card.LoadingOverlay('hide');
+    }
+}
 
 // Guardar / Editar usuario (clic o tecla Enter)
 $('#frmUsuario').on('submit', async function (e) {

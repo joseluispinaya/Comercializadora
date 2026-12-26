@@ -36,6 +36,13 @@ public class UsuariosController(UsuarioService usuarioService) : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> RestablecerClave(string? correo)
+    {
+        var rpt = await usuarioService.RestablecerClaveAsync(correo);
+        return Ok(rpt);
+    }
+
+    [HttpGet]
     public IActionResult ControlAcceso()
     {
         return View();

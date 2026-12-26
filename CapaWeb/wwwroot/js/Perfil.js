@@ -27,7 +27,8 @@ $(function () {
     });
 
     // Envío de cambio de contraseña (solo validación por ahora)
-    $('#frmCambiarPassword').on('submit', function (e) {
+    // Envío de cambio de contraseña
+    $('#frmCambiarPassword').on('submit', async function (e) {
         e.preventDefault();
 
         const validacion = validarFormularioPassword();
@@ -39,15 +40,54 @@ $(function () {
             return;
         }
 
-        // TODO: Aquí conectarás tu fetch para cambiar la contraseña
-        Toast.fire({
-            icon: 'success',
-            title: 'Validaciones de contraseña correctas. Listo para conectar el envío.'
-        });
+        const $btn = $('#btnCambiarPassword');
+        const $card = $('#cardCambiarPassword');
+
+        $btn.prop('disabled', true);
+        $card.LoadingOverlay('show');
+
+        try {
+            const response = await fetch('/Home/CambiarClave', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    PasswordActual: validacion.actual,
+                    PasswordNueva: validacion.nueva
+                })
+            });
+
+            if (response.status === 401) {
+                manejarSesionExpirada();
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const resp = await response.json();
+            Toast.fire({
+                icon: resp?.Valor || (resp?.Estado ? 'success' : 'warning'),
+                title: resp?.Mensaje || 'Proceso finalizado.'
+            });
+
+            if (resp && resp.Estado) {
+                limpiarFormularioPassword();
+            }
+
+        } catch (err) {
+            console.error('Error al cambiar la contraseña:', err);
+        } finally {
+            $card.LoadingOverlay('hide');
+            $btn.prop('disabled', false);
+        }
     });
 
     // Envío de edición de Nombres / Apellidos (solo validación básica por ahora)
-    $('#frmPerfilUsuario').on('submit', function (e) {
+    $('#frmPerfilUsuario').on('submit', async function (e) {
         e.preventDefault();
 
         const nombres = $('#txtNombres').val().trim();
@@ -65,11 +105,65 @@ $(function () {
             return;
         }
 
-        // TODO: Aquí conectarás tu fetch para actualizar Nombres y Apellidos
-        Toast.fire({
-            icon: 'info',
-            title: 'Datos validados. Listo para conectar el envío.'
-        });
+        const $btn = $('#btnGuardarPerfil');
+        const $card = $('#cardDatosPerfil');
+        let recargando = false;
+
+        $btn.prop('disabled', true);
+        $card.LoadingOverlay('show');
+
+        try {
+            const response = await fetch('/Home/ActualizarPerfil', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    Nombres: nombres,
+                    Apellidos: apellidos
+                })
+            });
+
+            if (response.status === 401) {
+                manejarSesionExpirada();
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const resp = await response.json();
+
+            if (!resp || !resp.Estado) {
+                Toast.fire({
+                    icon: resp?.Valor || 'warning',
+                    title: resp?.Mensaje || 'No fue posible actualizar tus datos.'
+                });
+                return;
+            }
+
+            const nombreCompleto = resp.Data?.NombreCompleto || `${nombres} ${apellidos}`.trim();
+
+            recargando = true;
+            $card.LoadingOverlay('hide');
+
+            alertaTimerNew(
+                'Perfil actualizado',
+                `<strong>${escaparHtml(nombreCompleto)}</strong>, actualizando tu sesión en <b></b> segundos...`,
+                null,
+                3500
+            );
+        } catch (err) {
+            console.error('Error al actualizar perfil:', err);
+            Toast.fire({ icon: 'error', title: 'Ocurrió un error al actualizar tus datos.' });
+        } finally {
+            if (!recargando) {
+                $card.LoadingOverlay('hide');
+                $btn.prop('disabled', false);
+            }
+        }
     });
 });
 
@@ -96,22 +190,24 @@ async function cargarUsuario() {
 
         if (!res || !res.Estado || !res.Data) {
             Toast.fire({
-                icon: res.Valor || 'info',
-                title: res.Mensaje || 'Proceso finalizado.'
+                icon: res?.Valor || 'warning',
+                title: res?.Mensaje || 'No fue posible cargar los datos del perfil.'
             });
             return;
         }
 
         const p = res.Data;
-        $('#txtNombres').val(p.Nombres);
-        $('#txtApellidos').val(p.Apellidos);
-        $('#txtNroCi').val(p.NroCi);
-        $('#txtNombreRol').val(p.NombreRol);
-        $('#txtCorreo').val(p.Correo);
+        $('#txtNombres').val(p.Nombres || '');
+        $('#txtApellidos').val(p.Apellidos || '');
+        $('#txtNroCi').val(p.NroCi || '');
+        $('#txtNombreRol').val(p.NombreRol || '');
+        $('#txtCorreo').val(p.Correo || '');
+        $('#lblPerfilNombreCompleto').text(p.NombreCompleto || `${p.Nombres || ''} ${p.Apellidos || ''}`.trim());
+        $('#lblPerfilRol').text(p.NombreRol || '');
 
     } catch (err) {
-        console.error('Error al cargar precio vigente:', err);
-        Toast.fire({ icon: 'error', title: 'Error al consultar el precio vigente del oro.' });
+        console.error('Error al cargar los datos del perfil:', err);
+        Toast.fire({ icon: 'error', title: 'Error al consultar los datos de tu perfil.' });
     } finally {
         $card.LoadingOverlay('hide');
     }

@@ -2,9 +2,12 @@ using CapaApplication.DTOs;
 using CapaApplication.Services;
 using CapaWeb.Extensions;
 using CapaWeb.Models;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using System.Security.Claims;
 
 namespace CapaWeb.Controllers;
 
@@ -33,24 +36,51 @@ public class HomeController(DashboardService dashboardService, UsuarioService us
     [HttpGet]
     public async Task<IActionResult> ObtenerUsuario()
     {
-        var correo = User.GetCorreo();
-        var rpt = await usuarioService.ObtenerUsuarioAsync(correo);
+        int idUsuario = User.GetIdUsuario();
+        string correo = User.GetCorreo();
+
+        var rpt = await usuarioService.ObtenerPerfilAsync(idUsuario, correo);
         return Ok(rpt);
     }
 
     [HttpPost]
-    public async Task<IActionResult> CambiarClave([FromBody] CambiarPasswordModel objeto)
+    public async Task<IActionResult> ActualizarPerfil([FromBody] DtoActualizarMiPerfil? objeto)
     {
         int idUsuario = User.GetIdUsuario();
-        var correo = User.GetCorreo();
+        string correo = User.GetCorreo();
 
-        DtoCambiarPasswordUsuario dtoUser = new()
+        var rpt = await usuarioService.ActualizarMiPerfilAsync(idUsuario, correo, objeto);
+
+        // Refrescar el claim ClaimTypes.Name en la cookie conservando las propiedades originales (ej. Recordarme)
+        if (rpt.Estado && rpt.Data is not null)
         {
-            IdUsuario = idUsuario,
-            PasswordHash = objeto.PasswordHash,
-        };
+            var authResult = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            if (authResult.Succeeded && authResult.Principal?.Identity is ClaimsIdentity identidadActual)
+            {
+                var nuevosClaims = identidadActual.Claims
+                    .Where(c => c.Type != ClaimTypes.Name)
+                    .Append(new Claim(ClaimTypes.Name, rpt.Data.NombreCompleto))
+                    .ToList();
 
-        var rpt = await usuarioService.CambiarPasswordUsuarioNewAsync(dtoUser, correo, objeto.PasswordActual);
+                var nuevaIdentidad = new ClaimsIdentity(nuevosClaims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+                await HttpContext.SignInAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme,
+                    new ClaimsPrincipal(nuevaIdentidad),
+                    authResult.Properties);
+            }
+        }
+
+        return Ok(rpt);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CambiarClave([FromBody] DtoCambiarMiPassword? objeto)
+    {
+        int idUsuario = User.GetIdUsuario();
+        string correo = User.GetCorreo();
+
+        var rpt = await usuarioService.CambiarMiPasswordAsync(idUsuario, correo, objeto);
         return Ok(rpt);
     }
 
